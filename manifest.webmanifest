@@ -1,0 +1,24 @@
+{
+  "background_color": "#fdf6ea",
+  "description": "Find your place, remember your count, and see the next tiny step. A knitting guide for ADHD and neurodivergent beginners.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "name": "Where Was I? Neurospicy Knitting Navigator",
+  "scope": "./",
+  "short_name": "Knitting Navigator",
+  "start_url": "./index.html",
+  "theme_color": "#0b5563"
+}

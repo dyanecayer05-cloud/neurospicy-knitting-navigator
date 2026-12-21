@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5563">
+<title>Where Was I? Neurospicy Knitting Navigator</title>
+<meta name="description" content="Find your place, remember your count, and see the next tiny step. A knitting guide for ADHD and neurodivergent beginners.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --teal:#0b5563; --teal2:#0e7285; --purple:#7b5cc9; --coral:#f2764f;
+  --mustard:#f2b33d; --lav:#e7defa; --cream:#fdf6ea; --ink:#17323a;
+  --card:#ffffff; --muted:#5b7178; --good:#1e7d4f; --radius:20px;
+  --fs:18px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0; font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;
+  background:linear-gradient(180deg,#fdf6ea 0%,#f3ecfd 100%); color:var(--ink);
+  min-height:100dvh;}
+body.text-large{--fs:21px} body.text-xl{--fs:24px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 110px}
+header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+header.top img{width:56px;height:56px;border-radius:16px;object-fit:cover;box-shadow:0 4px 14px rgba(11,85,99,.25)}
+header.top h1{font-size:1.15rem;margin:0;line-height:1.2}
+header.top p{margin:2px 0 0;color:var(--muted);font-size:.82rem}
+.version{margin-left:auto;font-size:.68rem;color:var(--muted);background:#fff;border:1px solid #e5dcc8;
+  padding:4px 8px;border-radius:999px;white-space:nowrap}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin:14px 0;
+  box-shadow:0 6px 24px rgba(23,50,58,.08);border:1px solid #f0e6d2}
+.hero{text-align:center;padding-top:8px}
+.hero img{width:min(280px,78vw);aspect-ratio:1;object-fit:cover;border-radius:28px;
+  box-shadow:0 12px 32px rgba(11,85,99,.22)}
+.hero h2{font-size:1.55rem;margin:16px 0 6px;line-height:1.25}
+.hero p{color:var(--muted);margin:0 auto;max-width:26em;line-height:1.5}
+.btn{display:block;width:100%;border:0;cursor:pointer;border-radius:16px;padding:18px 20px;
+  font-size:1.05rem;font-weight:700;font-family:inherit;min-height:60px;text-align:center;
+  transition:transform .08s ease, filter .15s ease}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal2)}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-soft{background:var(--lav);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.btn-small{padding:12px 16px;min-height:50px;font-size:.95rem;border-radius:14px}
+.btn-row{display:flex;gap:10px}.btn-row>.btn{flex:1}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+h2.sec{font-size:1.25rem;margin:26px 4px 4px}
+p.sub{color:var(--muted);margin:0 4px 8px;line-height:1.5}
+.proj{padding:0;overflow:hidden}
+.proj .pad{padding:18px 20px 20px}
+.proj h3{margin:0 0 4px;font-size:1.2rem}
+.proj .meta{color:var(--muted);font-size:.9rem;line-height:1.5;margin:0 0 12px}
+.forecast{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.forecast div{background:var(--cream);border-radius:12px;padding:10px 12px;font-size:.85rem}
+.forecast b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+.dots{letter-spacing:2px;color:var(--coral)}
+.supplies{font-size:.92rem;line-height:1.55;margin:0 0 6px;padding-left:1.2em}
+.progressbar{height:12px;background:#eee3cb;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal2),var(--purple));border-radius:999px}
+.resume{border:2px solid var(--mustard);background:#fffaf0}
+.resume h3{margin:0 0 6px}
+.resume p{margin:0 0 14px;line-height:1.5;color:var(--ink)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.seg button{flex:1;min-width:120px;padding:16px 10px;border-radius:14px;border:2px solid #ddd2f5;
+  background:#fff;font:inherit;font-weight:600;cursor:pointer;min-height:58px;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+label.q{font-weight:700;display:block;margin-top:6px}
+.stepcard{text-align:left}
+.stepcard .kicker{color:var(--purple);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
+.stepcard h2{font-size:1.5rem;margin:8px 0 10px;line-height:1.3}
+.stepcard .body{font-size:1.08rem;line-height:1.65;margin:0 0 14px;white-space:pre-line}
+.stepcard img.pose{width:150px;height:150px;object-fit:cover;border-radius:20px;float:right;margin:0 0 10px 14px}
+.look{background:var(--cream);border-left:6px solid var(--mustard);border-radius:12px;padding:14px 16px;line-height:1.55;margin:12px 0;clear:both}
+.countline{display:flex;gap:10px;margin:12px 0}
+.countline div{flex:1;background:var(--lav);border-radius:12px;padding:12px;text-align:center}
+.countline b{display:block;font-size:1.3rem}
+.countline span{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.checkpoint{background:#e9f7ef;border-left:6px solid var(--good);border-radius:12px;padding:14px 16px;line-height:1.55;margin:12px 0}
+.encourage{text-align:center;color:var(--purple);font-weight:700;margin:16px 0 4px;line-height:1.5}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.counter{background:var(--card);border:1px solid #f0e6d2;border-radius:var(--radius);padding:16px;text-align:center;
+  box-shadow:0 6px 24px rgba(23,50,58,.06)}
+.counter h3{margin:0 0 2px;font-size:.95rem}
+.counter .num{font-size:2.6rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.counter .tally{color:var(--coral);letter-spacing:3px;min-height:1.2em;font-size:.95rem;word-break:break-all}
+.counter .row{display:flex;gap:8px;margin-top:10px}
+.counter .row button{flex:1;font-size:1.6rem;font-weight:800;padding:14px 0;border-radius:14px;border:0;cursor:pointer;min-height:60px}
+.minus{background:var(--lav);color:var(--ink)} .plus{background:var(--teal);color:#fff}
+.linkbtn{background:none;border:0;color:var(--teal);font:inherit;font-weight:700;cursor:pointer;
+  padding:12px;min-height:48px;text-decoration:underline}
+textarea{width:100%;font:inherit;padding:14px;border-radius:14px;border:2px solid #e5dcc8;min-height:84px;background:#fff;color:var(--ink)}
+.rescue-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rescue-grid button{padding:18px 12px;border-radius:16px;border:2px solid #f3d9c8;background:#fff7f0;
+  font:inherit;font-weight:700;cursor:pointer;min-height:76px;color:var(--ink);line-height:1.35}
+.check{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--cream);margin:10px 0;cursor:pointer;line-height:1.5}
+.check input{width:30px;height:30px;flex:none;accent-color:var(--teal);margin-top:2px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid #eee3cb;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav.bottom .inner{max-width:640px;margin:0 auto;display:flex;gap:6px}
+nav.bottom button{flex:1;background:none;border:0;font:inherit;font-size:.82rem;font-weight:700;color:var(--muted);
+  padding:10px 2px;border-radius:12px;cursor:pointer;min-height:54px;line-height:1.3}
+nav.bottom button[aria-current="page"]{background:var(--lav);color:var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:#fff;
+  padding:14px 20px;border-radius:999px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20;
+  max-width:92vw;text-align:center;line-height:1.4}
+.hidden{display:none!important}
+.small{font-size:.88rem;color:var(--muted);line-height:1.55}
+.center{text-align:center}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="bottom" aria-label="Main">
+  <div class="inner">
+    <button id="nav-home" data-nav="home">🧭<br>Home</button>
+    <button id="nav-counters" data-nav="counters">🔢<br>Counters</button>
+    <button id="nav-rescue" data-nav="rescue">🛟<br>Oops Rescue</button>
+    <button id="nav-setup" data-nav="setup">🧠<br>My Brain</button>
+  </div>
+</nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+"use strict";
+const VERSION = "v0.1.0 prototype";
+const STORE_KEY = "neurospicy-knitting-navigator-v1";
+
+/* ---------- content ---------- */
+const HAND_TEXT = {
+  left: "Your setup: full needle in your RIGHT hand, tip pointing left. Empty needle in your LEFT hand. Working yarn on the left, tail on the right.",
+  right: "Your setup: full needle in your LEFT hand, tip pointing right. Empty needle in your RIGHT hand. Working yarn on the right, tail on the left."
+};
+
+const PROJECTS = [
+{
+  id:"socks", name:"Slipper Socks", emoji:"🧦",
+  blurb:"Warm, stretchy slipper socks knitted flat, then seamed. Forgiving fit, cozy payoff.",
+  sessions:"About 4–6 short sessions per sock",
+  supplies:["5 mm (US 8) needles — circular or straight","1 ball worsted-weight yarn (about 200 yd per pair)","Scissors","Yarn needle or sewing needle + thread","Tape measure or ruler"],
+  forecast:{Counting:3,Repetition:4,Precision:2,"Pause-ability":5},
+  steps:[
+    {t:"Get your tail length",pose:"welcome",b:"Pull out a tail of yarn about 48 inches long — that's 4 feet, roughly arm-span plus a bit.\n\nThis tail is what you cast on with, so longer is safer than shorter. Extra tail can be woven in later.",look:"A long tail hanging from your slip knot, longer than feels necessary. That's correct.",cp:"Checkpoint: tail is about 48 inches before you cast on."},
+    {t:"Cast on 40 loops",pose:"counting",b:"{hand}\n\nMake a slip knot — that counts as loop #1. Then cast on with your hand/long-tail method until you have 40 loops total.\n\nCount by touching each loop: 10, 20, 30, 40. Touch-count beats eye-count.",look:"40 loops sitting on the needle, snug but able to slide.",before:"1 (slip knot)",after:"40 loops",cp:"Checkpoint: touch-count says 40 before Row 1."},
+    {t:"Row 1 — learn the rhythm",pose:"thinking",b:"This whole sock is one rhythm, spelled out stitch by stitch:\n\nknit 1, knit 2, purl 1, purl 2 — then repeat.\n\n40 loops means you repeat that group 10 times.\n\nWhen you switch between knit and purl, move the yarn BETWEEN the needle tips — never over the needle. Going over makes surprise extra loops.",look:"Little ribs starting to form: two smooth columns, two bumpy columns.",before:"40 loops",after:"40 loops",cp:"Checkpoint: still 40 at the end of Row 1."},
+    {t:"Rows 2–5 — same rhythm",pose:"counting",b:"Every row is the same: knit 1, knit 2, purl 1, purl 2, repeated 10 times.\n\nTap the row counter each time you finish a row. Count your loops at the end of each row — it should stay 40.",look:"Ribbing growing, stretchy like a sock cuff.",before:"40 loops",after:"40 loops",cp:"Early checkpoint after Row 3: lay it flat and measure the width relaxed, then gently stretched. Write both numbers in your notes below."},
+    {t:"Measure checkpoint",pose:"thinking",b:"Lay the piece flat, relaxed. Measure across. Then stretch it gently sideways and measure again.\n\nPrototype guide: around 8–9 inches relaxed and 11–12 inches stretched is in the right neighborhood for a women's size 8 slipper sock. Your yarn and tension may differ — the measurement matters more than the loop count.",look:"A stretchy ribbed band that can wrap around a foot with room to stretch.",cp:"Checkpoint: if it's much narrower than 8 inches relaxed, add loops now rather than fighting it later. Oops Rescue can help you decide."},
+    {t:"Row 6 — shrink to 36",pose:"counting",b:"This row makes the sock hug the foot. Work the rhythm, but knit 2 stitches together 4 times, spread out across the row.\n\nOne easy way: knit 1, knit 2, purl 1, purl 2 — repeat 2 times, then knit 2 together once. Do that whole chunk 4 times, then finish the row in rhythm.",look:"Slightly narrower than the cuff. That's on purpose.",before:"40 loops",after:"36 loops",cp:"Checkpoint: touch-count says exactly 36."},
+    {t:"Rows 7–24 — cruise control",pose:"park",b:"Back to the rhythm: knit 1, knit 2, purl 1, purl 2 — now repeated 9 times per row (36 loops).\n\nThis is the long middle. Park it whenever you need; Loopy remembers your row. Height is your checkpoint when row-counting gets fuzzy: aim for about 6 inches total here.",look:"A ribbed tube-to-be, about 6 inches tall.",before:"36 loops",after:"36 loops",cp:"Checkpoint: about 6 inches tall, still 36 loops."},
+    {t:"Rows 25–40 — keep going to 10 inches",pose:"counting",b:"Same rhythm, 9 repeats per row, until the piece is about 10 inches tall total.\n\nTally each row. If you lose the row count, measure the height instead — height doesn't lie.",look:"About 10 inches of ribbing. It looks too long. It isn't; the toe shaping and seam use it up.",before:"36 loops",after:"36 loops",cp:"Checkpoint: about 10 inches tall, 36 loops."},
+    {t:"Toe rows — shrink the end",pose:"thinking",b:"4 shaping rows. On each row, knit 2 together 4 times spread across the row, keeping the rhythm as best you can.\n\nRow A: 36 → 32 loops\nRow B: 32 → 28 loops\nRow C: 28 → 24 loops\nRow D: 24 → 20 loops\n\nIt will look a bit scrunched. That's the toe forming.",look:"The end narrowing like the toe of a sock.",before:"36 loops",after:"20 loops",cp:"Checkpoint: 20 loops after the 4th shaping row."},
+    {t:"Gather the toe closed",pose:"rescue",b:"Cut the yarn leaving a tail about 24 inches. Thread the tail onto a yarn needle.\n\nSlide the needle through every loop on the knitting needle, then slide the knitting needle out. Pull the tail gently — the toe gathers closed like a drawstring bag.\n\nPush the needle through the center to the inside and make 2–3 small stitches to lock it.",look:"A closed, rounded toe with no hole.",cp:"Checkpoint: tug gently — the toe stays closed."},
+    {t:"Seam the sock",pose:"park",b:"Fold the piece in half lengthwise, inside-out. Using the long tail or a new length of yarn, sew the long edges together from toe to cuff with small stitches, catching one loop from each side.\n\nLeave the cuff end open — that's where the foot goes in.",look:"A sock shape! Slightly lumpy is fine and normal.",cp:"Checkpoint: try it on or measure against the foot it is for."},
+    {t:"Tidy and finish",pose:"finish",b:"Weave in loose tails on the inside with 3–4 back-and-forth stitches each, then trim.\n\nAny messy loose loop? Don't cut it. Tack it flat on the inside with sewing thread.\n\nOptional: non-slip dots on the sole, or wear inside slippers — knitted soles can be slippery on hard floors.",look:"A finished slipper sock, ready for its partner.",cp:"Checkpoint: no loose tails waving around inside."},
+    {t:"Make sock 2 match",pose:"welcome",b:"Repeat the same steps for sock 2, using your notes from sock 1 — same loop counts, same height checkpoints.\n\nMatching the measurements matters more than matching the row counts.",look:"A pair!",cp:"Checkpoint: both socks about the same height side by side."}
+  ],
+  finish:["Toe gathered and locked","Side seam sewn, cuff left open","Tails woven in, nothing cut that shouldn't be","Tried on or measured against the foot","Non-slip plan decided (dots or wear in slippers)","Sock 2 made to match"]
+},
+{
+  id:"cozy", name:"Mug Cozy", emoji:"☕",
+  blurb:"A button-on sleeve for mugs and cans. Small, fast, and adjustable — a great first finish.",
+  sessions:"About 1–2 short sessions",
+  supplies:["9 mm (US 13) needles","Worsted yarn in 2 colors, held together (double strand)","2 buttons","Scissors","Yarn needle or sewing needle + thread"],
+  forecast:{Counting:2,Repetition:3,Precision:1,"Pause-ability":5},
+  steps:[
+    {t:"Tails for two strands",pose:"welcome",b:"You'll hold both colors together and treat them as ONE thick yarn.\n\nPull out a tail of EACH color about 28 inches long. Both tails get used in the cast-on.",look:"Two colors side by side, acting as one strand.",cp:"Checkpoint: both tails about 28 inches."},
+    {t:"Cast on 24 loops",pose:"counting",b:"{hand}\n\nSlip knot counts as loop #1. Cast on until you have 24 loops. Each loop should show both colors — if a loop is only one color, it split; redo that loop.\n\n24 loops wraps a typical mug with stretch to spare. (16 was too small in testing — 24 is the corrected count.)",look:"24 chunky two-color loops.",before:"1 (slip knot)",after:"24 loops",cp:"Checkpoint: touch-count 24, every loop two-colored."},
+    {t:"Row 1 — the rhythm",pose:"thinking",b:"knit 1, knit 2, purl 1, purl 2 — repeat 6 times.\n\nBoth strands together count as one stitch. Move yarn BETWEEN needle tips when switching knit/purl, never over.",look:"Chunky ribs forming.",before:"24 loops",after:"24 loops",cp:"Checkpoint: still 24 at row end."},
+    {t:"Rows 2–8 — grow the band",pose:"counting",b:"Same rhythm every row: knit 1, knit 2, purl 1, purl 2, repeated 6 times.\n\nTap the row counter each row. Aim for a band about 3½ inches tall.",look:"A thick ribbed band.",before:"24 loops",after:"24 loops",cp:"Early checkpoint at Row 3: wrap it around a mug or can to check the width."},
+    {t:"Wrap test",pose:"thinking",b:"Wrap the band around a mug, can, or cup. The ends should meet or overlap slightly with a gentle stretch.\n\nToo short? Knit a few more rows is wrong direction — width comes from loop count. Add a small extension strip later, or note it and adjust next time. Too tall? Fewer rows.",look:"Band hugging the mug.",cp:"Checkpoint: ends meet with gentle stretch."},
+    {t:"Bind off",pose:"park",b:"Knit 2 stitches. Lift the first stitch over the second and off the needle. Knit 1 more, lift over again.\n\nRepeat across the row, keeping it loose — a tight bind-off won't stretch around the mug.\n\nLast loop: cut yarn with a 12-inch tail, pull tail through the loop, snug gently.",look:"A finished band with a stretchy edge.",before:"24 loops",after:"0 loops — bound off",cp:"Checkpoint: edge stretches, not puckered tight."},
+    {t:"Buttons on",pose:"rescue",b:"Sew 2 buttons side by side near one short end of the band — one closer to the edge (looser fit), one a bit further in (tighter fit).\n\nSew through each button 4–5 times, knot on the inside.",look:"Two buttons in a row like adjustment notches.",cp:"Checkpoint: buttons feel solid when tugged."},
+    {t:"Make the loop",pose:"thinking",b:"On the opposite short end, sew a yarn loop: anchor yarn, make a loop about 1 inch long, stitch it down at both ends several times.\n\nThe loop hooks over either button — that's your adjustable fit for mugs, cans, and cups.",look:"A sturdy loop opposite the buttons.",cp:"Checkpoint: loop hooks over both buttons."},
+    {t:"Tidy and finish",pose:"finish",b:"Weave in tails on the inside. Any random loop sticking out? Redistribute its slack into neighboring stitches, or tack it flat inside with thread. Don't cut it.\n\nWrap it on a mug, hook the loop, admire.",look:"A finished, adjustable mug cozy.",cp:"Checkpoint: fits at least one mug or can snugly."}
+  ],
+  finish:["Band wraps a mug/can with gentle stretch","Bind-off edge is stretchy, not tight","2 buttons sewn solid","Yarn loop hooks over both buttons","Tails woven in, stray loops tacked not cut"]
+},
+{
+  id:"hat", name:"Simple Hat", emoji:"🧢",
+  blurb:"A stretchy ribbed hat in chunky double-strand yarn. Big needles, fast rows, forgiving fit.",
+  sessions:"About 2–4 short sessions",
+  supplies:["9 mm (US 13) needles","Worsted yarn in 2 colors, held together (double strand), about 200 yd total","Scissors","Yarn needle","Tape measure or ruler"],
+  forecast:{Counting:2,Repetition:4,Precision:2,"Pause-ability":5},
+  steps:[
+    {t:"Long tails, two strands",pose:"welcome",b:"Hold both colors together as one thick yarn.\n\nPull out a tail of EACH color about 78 inches long — about 6½ feet. It feels like a lot. The cast-on eats it.",look:"Two very long tails. Correct.",cp:"Checkpoint: both tails about 78 inches."},
+    {t:"Cast on 56 loops",pose:"counting",b:"{hand}\n\nSlip knot = loop #1. Cast on to 56 loops total. Every loop should show both colors.\n\nWhy 56? Ribbing stretches a lot, so the relaxed width looks small. 52 loops in plain garter stitch came out too narrow in testing — ribbing at 56 is the corrected prototype count. The measure checkpoint next will confirm.",look:"56 chunky loops — a lot of them. That's a hat.",before:"1 (slip knot)",after:"56 loops",cp:"Checkpoint: touch-count 56."},
+    {t:"Row 1 — ribbing rhythm",pose:"thinking",b:"knit 1, knit 2, purl 1, purl 2 — repeat 14 times.\n\nYarn moves BETWEEN needle tips when switching, never over. Both strands = one stitch.",look:"Chunky ribs forming.",before:"56 loops",after:"56 loops",cp:"Checkpoint: still 56."},
+    {t:"Rows 2–4, then measure",pose:"counting",b:"Same rhythm every row. After Row 4, lay it flat: measure relaxed, then stretched.\n\nPrototype guide: roughly 16–18 inches relaxed, stretching to 22+ inches, fits most adult heads. Much smaller? Better to restart now with more loops than finish a hat that doesn't fit — that's information, not failure.",look:"A wide ribbed band.",before:"56 loops",after:"56 loops",cp:"Checkpoint: stretched width can reach around a head (about 22 inches)."},
+    {t:"Rows 5–20 — the tall part",pose:"park",b:"Same rhythm: knit 1, knit 2, purl 1, purl 2, repeated 14 times per row.\n\nAim for about 8 inches tall total. Park it anytime; height is your checkpoint if rows get fuzzy.",look:"A tall ribbed tube-to-be.",before:"56 loops",after:"56 loops",cp:"Checkpoint: about 8 inches tall, 56 loops."},
+    {t:"Crown rows — shrink the top",pose:"thinking",b:"4 shaping rows. Each row, knit 2 together 8 times spread across the row, keeping rhythm where you can.\n\nRow A: 56 → 48\nRow B: 48 → 40\nRow C: 40 → 32\nRow D: 32 → 24",look:"Top narrowing like a hat crown.",before:"56 loops",after:"24 loops",cp:"Checkpoint: 24 loops after Row D."},
+    {t:"Gather the crown",pose:"rescue",b:"Cut yarn leaving a 30-inch tail. Thread it on a yarn needle, slide through every loop, remove knitting needle, pull gently to gather the top closed.\n\nStitch through the center 2–3 times to lock it.",look:"Closed rounded crown.",cp:"Checkpoint: no hole at the top when tugged gently."},
+    {t:"Seam the back",pose:"park",b:"Fold in half inside-out. Sew the long edges together from crown to brim with the tail, catching one loop from each side.\n\nThis seam goes at the back of the head.",look:"A hat!",cp:"Checkpoint: seam lies reasonably flat."},
+    {t:"Fold, tidy, finish",pose:"finish",b:"Weave in tails inside. Fold the bottom edge up for a brim, or wear it slouchy.\n\nTry it on. Ribbing forgives a lot.",look:"A finished chunky hat.",cp:"Checkpoint: fits a head, stays on when you nod."}
+  ],
+  finish:["Crown gathered and locked, no hole","Back seam sewn","Tails woven in","Tried on — fits and stays on","Brim folded or slouchy, your choice"]
+}
+];
+
+const RESCUES = [
+ {id:"extra", label:"I have an extra loop 😬", title:"Extra loop — very fixable",
+  body:"First: you do not need to restart. Extra loops usually come from yarn going OVER the needle when switching knit/purl instead of between the tips.\n\nSave-the-work option: if it's just 1 extra loop and the piece still looks fine, knit 2 together once on the next row to get back to your count. The fabric will not show it.\n\nThen keep going. One absorbed loop is invisible in ribbing."},
+ {id:"lost", label:"I lost count 🔢", title:"Lost count — count by touch",
+  body:"Put the work down. Touch each loop on the needle and count out loud in groups of 10. Your touch-count is the truth.\n\nLost the row count too? Measure the height instead and compare with your step's checkpoint. Height doesn't lie.\n\nThen set the counters above to match reality and carry on."},
+ {id:"dropped", label:"Dropped stitch 🫳", title:"Dropped stitch — catch it first",
+  body:"First, stop it running: push a safety pin, paper clip, or scrap of yarn through the dropped loop so it can't unravel further.\n\nSave-the-work option: if it's near the edge or only dropped 1–2 rows, you can ladder it back up with a crochet hook or needle tip, one rung at a time.\n\nIf it ran far and the fabric looks okay, sew the loop flat on the inside later. Not every drop needs a rescue mission."},
+ {id:"yo", label:"Accidental yarn over 🕳️", title:"Yarn over — that's the hole-maker",
+  body:"A yarn over makes a new loop AND a little hole. It happens when yarn goes over the needle between stitches.\n\nSave-the-work option: on the next row, knit that extra loop together with its neighbor. The hole mostly disappears in ribbing.\n\nPrevention for next time: yarn travels BETWEEN the needle tips when you switch knit and purl."},
+ {id:"tension", label:"Too tight / too loose 🪢", title:"Tension wobbles are normal",
+  body:"Too tight to slide? You're probably pulling each stitch snug after making it. Let the needle size set the stitch size — just form the loop and move on.\n\nToo loose and floppy? Check you aren't splitting the strands, and give the working yarn a gentle (not yank) tension.\n\nSave-the-work option: uneven tension usually evens out a lot after washing and drying flat. Judge the finished piece, not the row in progress."},
+ {id:"unknown", label:"I don't know what happened 🤷", title:"Mystery mess — triage",
+  body:"Step 1: Stop. Don't pull anything. Put a pin or scrap yarn through any loose loops so nothing unravels while you think.\n\nStep 2: Touch-count your loops. Compare with your step's count. Off by 1–2? Absorb it with knit-2-together or a quiet increase and keep going.\n\nStep 3: Look at the fabric. Does it still look like the project? If yes, it probably is fine.\n\nRestarting is always allowed, but it's the last resort, not the first. Most messes can be absorbed, tacked, or sewn flat inside."}
+];
+
+const CHEERS = {
+  playful:["Loopy believes in you. 🧭","Tiny step, big brain energy. ✨","You came back to it — that's the whole skill. 💜","Wandering off and returning counts as progress. 🌀"],
+  calm:["One step at a time is enough.","You can pause whenever you need.","Progress, however small, is progress.","Loopy is keeping your place."]
+};
+
+/* ---------- state ---------- */
+let state = load();
+function defaults(){return {settings:{hand:"left",detail:"tiny",text:"normal",tone:"playful",setupDone:false},
+  progress:{}, active:null, view:"home", rescueId:null, cheer:0};}
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY);
+    if(raw){ const s=JSON.parse(raw); const d=defaults();
+      s.settings=Object.assign(d.settings,s.settings||{});
+      s.progress=s.progress||{}; return s; }
+  }catch(e){}
+  return defaults();
+}
+function save(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){} }
+function prog(id){
+  if(!state.progress[id]) state.progress[id]={step:0,row:0,stitches:0,notes:"",parkedAt:null,finished:[],started:false};
+  return state.progress[id];
+}
+function project(id){return PROJECTS.find(p=>p.id===id);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.remove("hidden");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hidden"),3400);}
+function cheer(){const list=CHEERS[state.settings.tone]||CHEERS.playful;
+  return list[state.cheer % list.length];}
+function dots(n){return "●".repeat(n)+"○".repeat(5-n);}
+function fmtWhen(ts){ if(!ts) return "";
+  const d=new Date(ts), now=new Date();
+  const sameDay=d.toDateString()===now.toDateString();
+  return sameDay? "today at "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})
+                : d.toLocaleDateString([], {month:"short",day:"numeric"})+" at "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+
+/* ---------- views ---------- */
+const app=document.getElementById("app");
+function headerHTML(){
+  return `<header class="top">
+    <img src="assets/loopy.svg" alt="Loopy the yarn-ball navigator">
+    <div><h1>Where Was I?<br>Neurospicy Knitting Navigator</h1>
+    <p>Find your place. Remember your count. Next tiny step.</p></div>
+    <span class="version">${VERSION}</span></header>`;
+}
+function setNav(){
+  document.querySelectorAll("[data-nav]").forEach(b=>{
+    if(b.dataset.nav===state.view) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+}
+function render(){
+  document.body.className = state.settings.text==="large"?"text-large":state.settings.text==="xl"?"text-xl":"";
+  setNav();
+  if(state.view==="setup") return renderSetup();
+  if(state.view==="player") return renderPlayer();
+  if(state.view==="counters") return renderCounters();
+  if(state.view==="rescue") return renderRescue();
+  if(state.view==="finish") return renderFinish();
+  return renderHome();
+}
+function go(view){state.view=view;save();render();window.scrollTo(0,0);}
+
+function renderHome(){
+  const parked=PROJECTS.map(p=>({p,pr:state.progress[p.id]}))
+    .filter(x=>x.pr&&x.pr.started&&x.pr.parkedAt)
+    .sort((a,b)=>b.pr.parkedAt-a.pr.parkedAt)[0];
+  let resume="";
+  if(parked){
+    const {p,pr}=parked;
+    resume=`<section class="card resume">
+      <h3>🧭 Pick it back up: ${esc(p.name)}</h3>
+      <p>You parked ${fmtWhen(pr.parkedAt)} at <b>Step ${pr.step+1} of ${p.steps.length}</b> — “${esc(p.steps[pr.step].t)}”,
+      row counter <b>${pr.row}</b>, loop counter <b>${pr.stitches}</b>. Loopy kept your place.</p>
+      <button class="btn btn-coral" data-act="continue" data-id="${p.id}">Pick it back up →</button>
+    </section>`;
+  }
+  const cards=PROJECTS.map(p=>{
+    const pr=state.progress[p.id];
+    const started=pr&&pr.started;
+    const pct=started?Math.round((pr.step)/(p.steps.length)*100):0;
+    return `<section class="card proj"><div class="pad">
+      <h3>${p.emoji} ${esc(p.name)}</h3>
+      <p class="meta">${esc(p.blurb)}<br><b>${esc(p.sessions)}</b></p>
+      <ul class="supplies">${p.supplies.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+      <div class="forecast" aria-label="Frustration forecast">
+        ${Object.entries(p.forecast).map(([k,v])=>`<div><b>${esc(k)}</b><span class="dots" aria-label="${v} of 5">${dots(v)}</span></div>`).join("")}
+      </div>
+      ${started?`<div class="progressbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <p class="small">Step ${pr.step+1} of ${p.steps.length} · Row ${pr.row} · Loops ${pr.stitches}</p>`:""}
+      <button class="btn ${started?"btn-coral":"btn-primary"}" data-act="continue" data-id="${p.id}">
+        ${started?"Continue "+esc(p.name)+" →":"Start "+esc(p.name)}</button>
+    </div></section>`;
+  }).join("");
+  app.innerHTML=headerHTML()+`
+    <section class="hero">
+      <img src="assets/loopy.svg" alt="Loopy, a teal and purple yarn ball pointing to a glowing stitch marker, with a compass rose">
+      <h2>Lost your place?<br>Loopy remembers.</h2>
+      <p>A knitting guide built for ADHD and neurodivergent brains: one tiny step at a time,
+      counts kept for you, and a safe way to park a project and come back days later.</p>
+    </section>
+    ${resume}
+    ${!state.settings.setupDone?`<section class="card">
+      <h3 style="margin-top:0">🧠 20-second brain setup</h3>
+      <p class="small">Handedness, detail level, and text size — so steps are worded for your hands and your brain. You can skip it; defaults work.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-act="nav" data-id="setup">Set up my brain</button>
+        <button class="btn btn-soft" data-act="skip-setup">Skip for now</button>
+      </div></section>`:""}
+    <h2 class="sec">Pick a project</h2>
+    <p class="sub">Frustration Forecast shows what each project asks of your brain — not just “easy/hard.”</p>
+    ${cards}
+    <section class="card center">
+      <img src="assets/loopy-rescue.svg" alt="Loopy gently untangling a knot" style="width:140px;height:140px;object-fit:cover;border-radius:20px">
+      <h3>Something went sideways?</h3>
+      <p class="small">Extra loops, lost counts, mystery messes — calm fixes, save-the-work first.</p>
+      <button class="btn btn-soft" data-act="nav" data-id="rescue">Open Oops Rescue 🛟</button>
+    </section>
+    <p class="small center">${VERSION} · Knitting only for now — more crafts later, when they're ready.<br>Your progress saves on this device.</p>`;
+  bind();
+}
+
+function segHTML(key, options){
+  return `<div class="seg" role="group">${options.map(([v,label])=>
+    `<button data-seg="${key}" data-val="${v}" aria-pressed="${state.settings[key]===v}">${label}</button>`).join("")}</div>`;
+}
+function renderSetup(){
+  const s=state.settings;
+  app.innerHTML=headerHTML()+`
+    <section class="card">
+      <div class="center"><img src="assets/loopy-welcome.svg" alt="Loopy waving hello" style="width:150px;height:150px;object-fit:cover;border-radius:22px"></div>
+      <h2 class="center">My Brain setup</h2>
+      <p class="sub center">Change these anytime. They only affect how steps are worded and shown.</p>
+      <label class="q">Which hand setup do you knit with?</label>
+      ${segHTML("hand",[["left","Left-handed setup"],["right","Right-handed setup"]])}
+      <p class="small">${esc(HAND_TEXT[s.hand])}</p>
+      <label class="q">How much detail per step?</label>
+      ${segHTML("detail",[["tiny","Tiny steps"],["normal","Normal steps"]])}
+      <label class="q">Text size</label>
+      ${segHTML("text",[["normal","Normal"],["large","Large"],["xl","Extra large"]])}
+      <label class="q">Encouragement style</label>
+      ${segHTML("tone",[["playful","Playful ✨"],["calm","Calm 🌿"]])}
+      <button class="btn btn-primary" data-act="setup-done">Done — back to projects</button>
+      <p class="small center" style="margin-top:12px">${VERSION} · Progress and settings save on this device only.</p>
+    </section>`;
+  bind();
+}
+
+function countersHTML(id){
+  const pr=prog(id);
+  const tally=n=>{ if(n<=0) return "—";
+    let out=""; let left=n;
+    while(left>=5){out+="𝍸 ";left-=5;}
+    out+="|".repeat(left); return out.trim(); };
+  const counter=(kind,label,val)=>`
+    <div class="counter">
+      <h3>${label}</h3>
+      <div class="num" id="num-${kind}">${val}</div>
+      <div class="tally" aria-hidden="true">${tally(val)}</div>
+      <div class="row">
+        <button class="minus" data-count="${kind}" data-delta="-1" aria-label="Decrease ${label}">−</button>
+        <button class="plus" data-count="${kind}" data-delta="1" aria-label="Increase ${label}">+</button>
+      </div>
+      <button class="linkbtn" data-reset="${kind}">Reset ${label.toLowerCase()}</button>
+    </div>`;
+  return `<div class="counters">${counter("row","Row counter",pr.row)}${counter("stitches","Loop counter",pr.stitches)}</div>
+    <p class="small center">Count check: touch-count your loops and make the loop counter match reality. Your touch-count wins.</p>`;
+}
+
+function renderPlayer(){
+  const p=project(state.active)||PROJECTS[0];
+  const pr=prog(p.id);
+  const step=p.steps[pr.step];
+  const body=step.b.replace("{hand}",HAND_TEXT[state.settings.hand]);
+  const pct=Math.round((pr.step)/(p.steps.length)*100);
+  const last=pr.step===p.steps.length-1;
+  app.innerHTML=headerHTML()+`
+    <p class="small" style="margin:0 4px"><button class="linkbtn" data-act="nav" data-id="home">← All projects</button></p>
+    <section class="card stepcard">
+      <div class="kicker">${p.emoji} ${esc(p.name)} · Step ${pr.step+1} of ${p.steps.length}</div>
+      <div class="progressbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <img class="pose" src="assets/loopy-${step.pose||"thinking"}.svg" alt="Loopy guiding this step">
+      <h2>${esc(step.t)}</h2>
+      <p class="body">${esc(body)}</p>
+      ${(step.before||step.after)?`<div class="countline">
+        ${step.before?`<div><span>Count before</span><b>${esc(step.before)}</b></div>`:""}
+        ${step.after?`<div><span>Count after</span><b>${esc(step.after)}</b></div>`:""}
+      </div>`:""}
+      <div class="look"><b>👀 What it should look like:</b><br>${esc(step.look)}</div>
+      ${step.cp?`<div class="checkpoint"><b>✓ ${esc(step.cp)}</b></div>`:""}
+      <p class="encourage">${esc(cheer())}</p>
+    </section>
+    ${countersHTML(p.id)}
+    <section class="card">
+      <label class="q" for="notes">📝 Notes for future-you</label>
+      <p class="small">Measurements, yarn used, where you stopped mid-row — anything future-you will thank you for.</p>
+      <textarea id="notes" placeholder="e.g. Relaxed width 8.5 in, stretched 11.5 in. Stopped after a purl pair.">${esc(pr.notes)}</textarea>
+    </section>
+    <div class="btn-row">
+      <button class="btn btn-soft" data-act="back-step" ${pr.step===0?"disabled style='opacity:.45'":""}>← Back</button>
+      <button class="btn btn-ghost" data-act="park">🔖 Park it</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="btn btn-primary" data-act="next-step">${last?"Done — finish checklist 🎉":"Done — next tiny step →"}</button>
+    <p class="center"><button class="linkbtn" data-act="nav" data-id="rescue">🛟 Something's wrong — Oops Rescue</button></p>`;
+  bind();
+  const notes=document.getElementById("notes");
+  notes.addEventListener("input",()=>{pr.notes=notes.value;save();});
+}
+
+function renderCounters(){
+  const p=project(state.active)||PROJECTS[0];
+  app.innerHTML=headerHTML()+`
+    <section class="hero" style="padding-top:0">
+      <img src="assets/loopy-counting.svg" alt="Loopy counting stitch markers" style="width:200px">
+      <h2>Counters</h2>
+      <p>For <b>${esc(p.name)}</b>. Big buttons, tally marks, no mental math required.</p>
+    </section>
+    ${countersHTML(p.id)}
+    <div style="height:12px"></div>
+    <button class="btn btn-primary" data-act="continue" data-id="${p.id}">Back to my step →</button>
+    <p class="small center">Counters are saved per project, on this device.</p>`;
+  bind();
+}
+
+function renderRescue(){
+  const r=RESCUES.find(x=>x.id===state.rescueId);
+  app.innerHTML=headerHTML()+`
+    <section class="hero" style="padding-top:0">
+      <img src="assets/loopy-rescue.svg" alt="Loopy gently untangling a knot" style="width:200px">
+      <h2>Oops Rescue 🛟</h2>
+      <p>No shame, no instant restart. Save-the-work first, always.</p>
+    </section>
+    <div class="rescue-grid">
+      ${RESCUES.map(x=>`<button data-rescue="${x.id}" aria-pressed="${state.rescueId===x.id}">${esc(x.label)}</button>`).join("")}
+    </div>
+    ${r?`<section class="card stepcard">
+      <h2>${esc(r.title)}</h2>
+      <p class="body">${esc(r.body)}</p>
+      <p class="encourage">${esc(cheer())}</p>
+      <button class="btn btn-primary" data-act="back-to-step">Back to my step →</button>
+    </section>`:`<p class="sub center" style="margin-top:16px">Tap what happened. Loopy will walk you through one calm fix.</p>`}`;
+  bind();
+}
+
+function renderFinish(){
+  const p=project(state.active)||PROJECTS[0];
+  const pr=prog(p.id);
+  const allDone=p.finish.every((_,i)=>pr.finished.includes(i));
+  app.innerHTML=headerHTML()+`
+    <section class="hero" style="padding-top:0">
+      <img src="assets/loopy-finish.svg" alt="Loopy celebrating beside a finished sock" style="width:230px">
+      <h2>${allDone?"You finished "+esc(p.name)+"! 🎉":"Finish checklist"}</h2>
+      <p>${allDone?"Loopy is doing the happy jump. Future-you is so proud of present-you."
+                   :"Check each one off. Good-enough and finished beats perfect and parked forever."}</p>
+    </section>
+    <section class="card">
+      ${p.finish.map((f,i)=>`<label class="check">
+        <input type="checkbox" data-finish="${i}" ${pr.finished.includes(i)?"checked":""}>
+        <span>${esc(f)}</span></label>`).join("")}
+    </section>
+    ${allDone?`<button class="btn btn-coral" data-act="nav" data-id="home">Pick the next project 🧭</button>
+               <div style="height:10px"></div>`:""}
+    <button class="btn btn-soft" data-act="back-to-step">← Back to last step</button>`;
+  bind();
+}
+
+/* ---------- actions ---------- */
+function bind(){
+  document.querySelectorAll("[data-act]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const act=el.dataset.act, id=el.dataset.id;
+      if(act==="nav") go(id);
+      else if(act==="skip-setup"){state.settings.setupDone=true;save();render();toast("Defaults on. Change anytime in My Brain 🧠");}
+      else if(act==="setup-done"){state.settings.setupDone=true;save();go("home");toast("Brain setup saved 🧠");}
+      else if(act==="continue"){
+        state.active=id; const pr=prog(id); pr.started=true; pr.parkedAt=null;
+        save(); go("player");
+      }
+      else if(act==="next-step"){
+        const p=project(state.active), pr=prog(p.id);
+        state.cheer++;
+        if(pr.step<p.steps.length-1){pr.step++;save();render();window.scrollTo(0,0);}
+        else{save();go("finish");}
+      }
+      else if(act==="back-step"){
+        const pr=prog(state.active);
+        if(pr.step>0){pr.step--;save();render();window.scrollTo(0,0);}
+      }
+      else if(act==="park"){
+        const p=project(state.active), pr=prog(p.id);
+        pr.parkedAt=Date.now(); save(); go("home");
+        toast("Parked 🔖 Loopy saved Step "+(pr.step+1)+", row "+pr.row+", loops "+pr.stitches+".");
+      }
+      else if(act==="back-to-step"){
+        if(!state.active) state.active=PROJECTS[0].id;
+        prog(state.active).started=true; save(); go("player");
+      }
+    });
+  });
+  document.querySelectorAll("[data-seg]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      state.settings[el.dataset.seg]=el.dataset.val; save(); render();
+    });
+  });
+  document.querySelectorAll("[data-count]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const p=project(state.active)||PROJECTS[0];
+      const pr=prog(p.id), kind=el.dataset.count;
+      pr[kind]=Math.max(0,(pr[kind]||0)+parseInt(el.dataset.delta,10));
+      pr.started=true; save(); render();
+    });
+  });
+  document.querySelectorAll("[data-reset]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const kind=el.dataset.reset;
+      if(confirm("Reset the "+(kind==="row"?"row":"loop")+" counter to 0?")){
+        const p=project(state.active)||PROJECTS[0];
+        prog(p.id)[kind]=0; save(); render(); toast("Counter reset to 0.");
+      }
+    });
+  });
+  document.querySelectorAll("[data-rescue]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      state.rescueId=el.dataset.rescue; save(); render();
+      const card=document.querySelector(".stepcard");
+      if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  document.querySelectorAll("[data-finish]").forEach(el=>{
+    el.addEventListener("change",()=>{
+      const pr=prog(state.active), i=parseInt(el.dataset.finish,10);
+      if(el.checked && !pr.finished.includes(i)) pr.finished.push(i);
+      if(!el.checked) pr.finished=pr.finished.filter(x=>x!==i);
+      save(); render();
+    });
+  });
+}
+document.querySelectorAll("[data-nav]").forEach(b=>{
+  b.addEventListener("click",()=>go(b.dataset.nav));
+});
+
+render();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>

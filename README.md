@@ -25,6 +25,22 @@ more than knitting help.
 - **Oops Rescue** — extra loops, lost counts, dropped stitches, mystery
   messes. Calm fixes, save-the-work first, no shame.
 - **Finish checklist** — good-enough and finished beats perfect and parked.
+- **My Real Projects (v0.2)** — add your actual projects with yarn, needles,
+  targets, current row/loops/height, next-step note, and a photo. Clone
+  sock 1 into sock 2. An editable example of Dyane's current sock can be
+  added with one tap.
+- **Stitch-by-stitch mode (v0.2)** — one giant stitch at a time
+  (knit 1, knit 2, purl 1, purl 2), repeat/row tracking, undo, exact
+  park/resume, and row-complete touch-count checkpoints.
+- **Hands-free voice (v0.2)** — say "next", "undo", "pause / park it",
+  "where am I", "row done", or "help". Optional voice replies read the
+  next stitch aloud. No audio is recorded or saved by the app; recognition
+  may use the device/browser speech service.
+- **Visual how-tos (v0.2)** — labelled diagrams and plain steps for slip
+  knot, cast-on/tail length, knit, purl, yarn-between-tips, knit 2
+  together, bind off, and seaming/tacking.
+- **Backup & restore (v0.2)** — export/import one JSON file with settings,
+  projects (including photos), counters, and exact stitch place.
 
 Mascot: **Loopy**, a teal-and-purple yarn ball with a compass rose who
 points you to the next stitch.
@@ -43,4 +59,4 @@ python3 -m http.server 8766 --directory .
 # open http://localhost:8766/
 ```
 
-Version: v0.1.0 prototype
+Version: v0.2.0

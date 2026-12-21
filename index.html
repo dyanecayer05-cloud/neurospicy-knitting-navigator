@@ -110,6 +110,22 @@ nav.bottom button[aria-current="page"]{background:var(--lav);color:var(--ink)}
 .hidden{display:none!important}
 .small{font-size:.88rem;color:var(--muted);line-height:1.55}
 .center{text-align:center}
+
+.field{width:100%;font:inherit;padding:15px;border-radius:14px;border:2px solid #e5dcc8;background:#fff;color:var(--ink);min-height:56px;margin:4px 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.projphoto{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-bottom:12px}
+.stitchcard .kicker{color:var(--purple);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+.stitchmeta{font-size:1.05rem;margin:12px 0}
+.giantstitch{font-size:clamp(3.2rem,17vw,5.5rem);font-weight:900;text-align:center;line-height:1.05;padding:28px 8px;border-radius:24px;margin:14px 0}
+.giantstitch.knit{background:#e6f4f7;color:var(--teal)}
+.giantstitch.purl{background:var(--lav);color:#4b3485}
+.giantbtn{min-height:84px;font-size:1.35rem}
+.diagram{width:100%;height:auto;background:var(--cream);border-radius:18px;border:1px solid #f0e6d2}
+.howsteps{font-size:1.08rem;line-height:1.65;padding-left:1.4em}
+.howsteps li{margin:10px 0}
+.voicestate{text-align:center;font-weight:800;font-size:1.15rem;padding:16px;border-radius:16px;background:#f3ecfd}
+.voicestate.listening{background:#ffe3d9;color:#8a2d12}
+@media(max-width:430px){.grid2{grid-template-columns:1fr 1fr}nav.bottom button{font-size:.74rem}}
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
 }
@@ -120,7 +136,8 @@ nav.bottom button[aria-current="page"]{background:var(--lav);color:var(--ink)}
 <nav class="bottom" aria-label="Main">
   <div class="inner">
     <button id="nav-home" data-nav="home">🧭<br>Home</button>
-    <button id="nav-counters" data-nav="counters">🔢<br>Counters</button>
+    <button id="nav-projects" data-nav="projects">🧶<br>My Projects</button>
+    <button id="nav-howtos" data-nav="howtos">👀<br>How-tos</button>
     <button id="nav-rescue" data-nav="rescue">🛟<br>Oops Rescue</button>
     <button id="nav-setup" data-nav="setup">🧠<br>My Brain</button>
   </div>
@@ -129,7 +146,7 @@ nav.bottom button[aria-current="page"]{background:var(--lav);color:var(--ink)}
 
 <script>
 "use strict";
-const VERSION = "v0.1.0 prototype";
+const VERSION = "v0.2.0";
 const STORE_KEY = "neurospicy-knitting-navigator-v1";
 
 /* ---------- content ---------- */
@@ -224,17 +241,27 @@ const CHEERS = {
 
 /* ---------- state ---------- */
 let state = load();
-function defaults(){return {settings:{hand:"left",detail:"tiny",text:"normal",tone:"playful",setupDone:false},
-  progress:{}, active:null, view:"home", rescueId:null, cheer:0};}
+function defaults(){return {settings:{hand:"left",detail:"tiny",text:"normal",tone:"playful",setupDone:false,voiceReplies:false},
+  progress:{}, active:null, view:"home", rescueId:null, cheer:0,
+  realProjects:[], stitch:null, howtoId:null};}
+function migrateState(raw){
+  const d=defaults(); const s=(raw&&typeof raw==="object")?raw:{};
+  s.settings=Object.assign(d.settings,s.settings||{});
+  s.progress=(s.progress&&typeof s.progress==="object"&&!Array.isArray(s.progress))?s.progress:{};
+  s.realProjects=Array.isArray(s.realProjects)?s.realProjects:[];
+  s.stitch=(s.stitch&&typeof s.stitch==="object")?s.stitch:null;
+  s.howtoId=s.howtoId||null; s.cheer=s.cheer||0;
+  if(!["home","setup","player","counters","rescue","finish","projects","project-edit","stitch","howtos"].includes(s.view))s.view="home";
+  if(s.view==="project-edit")s.view="projects";
+  return s;
+}
 function load(){
   try{ const raw=localStorage.getItem(STORE_KEY);
-    if(raw){ const s=JSON.parse(raw); const d=defaults();
-      s.settings=Object.assign(d.settings,s.settings||{});
-      s.progress=s.progress||{}; return s; }
+    if(raw){ return migrateState(JSON.parse(raw)); }
   }catch(e){}
   return defaults();
 }
-function save(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){} }
+function save(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(state));return true;}catch(e){return false;} }
 function prog(id){
   if(!state.progress[id]) state.progress[id]={step:0,row:0,stitches:0,notes:"",parkedAt:null,finished:[],started:false};
   return state.progress[id];
@@ -275,6 +302,10 @@ function render(){
   if(state.view==="counters") return renderCounters();
   if(state.view==="rescue") return renderRescue();
   if(state.view==="finish") return renderFinish();
+  if(state.view==="projects") return renderProjects();
+  if(state.view==="project-edit") return renderProjectEdit();
+  if(state.view==="stitch") return renderStitch();
+  if(state.view==="howtos") return renderHowtos();
   return renderHome();
 }
 function go(view){state.view=view;save();render();window.scrollTo(0,0);}
@@ -325,7 +356,8 @@ function renderHome(){
         <button class="btn btn-primary" data-act="nav" data-id="setup">Set up my brain</button>
         <button class="btn btn-soft" data-act="skip-setup">Skip for now</button>
       </div></section>`:""}
-    <h2 class="sec">Pick a project</h2>
+    ${realProjectsHTML()}
+    <h2 class="sec">Starter projects</h2>
     <p class="sub">Frustration Forecast shows what each project asks of your brain — not just “easy/hard.”</p>
     ${cards}
     <section class="card center">
@@ -360,7 +392,8 @@ function renderSetup(){
       ${segHTML("tone",[["playful","Playful ✨"],["calm","Calm 🌿"]])}
       <button class="btn btn-primary" data-act="setup-done">Done — back to projects</button>
       <p class="small center" style="margin-top:12px">${VERSION} · Progress and settings save on this device only.</p>
-    </section>`;
+    </section>
+    ${backupHTML()}`;
   bind();
 }
 
@@ -409,6 +442,8 @@ function renderPlayer(){
       <p class="encourage">${esc(cheer())}</p>
     </section>
     ${countersHTML(p.id)}
+    <div style="height:10px"></div>
+    <button class="btn btn-coral" data-v2="starter-stitch">▶ Stitch-by-stitch for this row</button>
     <section class="card">
       <label class="q" for="notes">📝 Notes for future-you</label>
       <p class="small">Measurements, yarn used, where you stopped mid-row — anything future-you will thank you for.</p>
@@ -482,6 +517,459 @@ function renderFinish(){
     <button class="btn btn-soft" data-act="back-to-step">← Back to last step</button>`;
   bind();
 }
+
+
+/* ---------- v0.2: real projects, stitch mode, how-tos, backup, voice ---------- */
+const HOWTOS=[
+{id:"slipknot",title:"Slip knot",diagram:"slipknot",steps:["Make a loop in the yarn, leaving the tail length your project asks for.","Reach through the loop and pull the working yarn through as a new loop.","Put that new loop on the needle and snug gently. This counts as loop #1."],right:"A loop that slides when you tug the working yarn, but does not fall off.",mistake:"Pulling it drum-tight. It only needs to hug the needle.",hand:"Same knot either hand. After it is on the needle, use your saved setup."},
+{id:"caston",title:"Long-tail cast-on + tail length",diagram:"caston",steps:["Measure the tail first: about 1 inch per loop for chunky yarn, about 1¼ inches per loop for worsted on 5 mm, plus 6 inches extra. 40 loops ≈ 48–56 inches; when unsure, longer wins.","Hold tail and working yarn apart like a slingshot, needle in your other hand.","Dip the needle under the tail strand, over the working strand, and pull a loop through. Snug gently. Repeat, counting by touch in groups of 10."],right:"Even loops that slide along the needle, with a braided edge underneath.",mistake:"Tail too short near the end. Extra tail can be woven in; a short tail means restarting.",hand:"Left-handed setup: full needle ends in your right hand, tip left, yarn left, tail right. Mirror every left/right word for right-handed setup."},
+{id:"knit",title:"Knit stitch",diagram:"knit",steps:["Yarn behind the work.","Empty needle goes into the first loop from front to back, underneath the full needle.","Wrap working yarn around the empty needle tip, pull a new loop through, then slide the old loop off."],right:"A smooth V shape on the side facing you.",mistake:"Splitting the yarn strands so only part of the yarn makes the stitch.",hand:"Left-handed: empty needle is in your left hand and moves right-to-left into the loop. Mirror for right-handed."},
+{id:"purl",title:"Purl stitch",diagram:"purl",steps:["Bring yarn to the front, between the needle tips.","Empty needle goes into the first loop from back to front, over the full needle.","Wrap yarn around the tip, pull a new loop through toward you, slide old loop off."],right:"A little bump or collar at the base of the stitch facing you.",mistake:"Forgetting yarn in front — that makes a knit-looking stitch and messes up ribbing.",hand:"Left-handed: empty needle in left hand, yarn in front on the left. Mirror for right-handed."},
+{id:"between",title:"Switching knit ↔ purl: yarn BETWEEN tips",diagram:"between",steps:["Finish the stitch.","Move the yarn between the two needle tips: back for knit, front for purl.","Never carry yarn over the top of the needle — that creates an accidental extra loop and a hole."],right:"Loop count stays exactly the same after switching.",mistake:"Yarn over the needle = surprise extra loop. This is the #1 ribbing gremlin.",hand:"Same rule both hands: between the tips, every switch."},
+{id:"k2tog",title:"Knit 2 together (decrease)",diagram:"k2tog",steps:["Put empty needle through the next TWO loops at once, as if they were one.","Knit them as a single stitch.","One loop comes off where two went in: count drops by 1."],right:"Two loops leaning together into one stitch.",mistake:"Only catching one strand of a double-strand stitch. Check both colors went through.",hand:"Left-handed: empty left needle enters both loops together. Mirror for right-handed."},
+{id:"bindoff",title:"Bind off (cast off)",diagram:"bindoff",steps:["Knit 2 stitches.","Lift the first stitch over the second and off the needle with the other needle tip.","Knit 1 more, lift over again. Repeat across, keeping it loose.","Last loop: cut yarn leaving a tail, pull tail through loop, snug gently."],right:"A stretchy chain edge that does not pucker the fabric.",mistake:"Binding off too tight so the edge cannot stretch around a mug, cuff, or head.",hand:"Work in your normal direction; lifting-over hand is whichever feels steady."},
+{id:"seam",title:"Seam, hide tails, tack a loose loop",diagram:"seam",steps:["Fold piece inside-out, edges lined up top-to-top and bottom-to-bottom.","Sew small stitches catching one edge loop from each side, toe/crown to opening.","Weave tails inside: 3–4 stitches one direction, then back the other way, then trim.","Loose messy loop? Do NOT cut it. Tack it flat on the inside with sewing thread."],right:"Seam lies fairly flat; no tails waving inside; loose loop pinned flat by thread.",mistake:"Cutting a loose loop — it can unravel a whole column.",hand:"Seam direction does not depend on handedness; work toward whichever end is easier to hold."}
+];
+function diagramSVG(kind){
+ const loop=(x,y,c)=>`<path d="M${x} ${y} q10 -34 20 0 q-10 14 -20 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+ const needle=(x1,y1,x2,y2,label)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a5a33" stroke-width="9" stroke-linecap="round"/><text x="${x1}" y="${y1-12}" font-size="15" font-weight="700" fill="#17323a">${label}</text>`;
+ const arrow=(x1,y1,x2,y2)=>`<defs><marker id="ah${kind}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#f2764f"/></marker></defs><path d="M${x1} ${y1} Q ${(x1+x2)/2} ${Math.min(y1,y2)-28} ${x2} ${y2}" fill="none" stroke="#f2764f" stroke-width="5" marker-end="url(#ah${kind})"/>`;
+ let inner="";
+ if(kind==="slipknot") inner=`<circle cx="150" cy="95" r="52" fill="none" stroke="#0e7285" stroke-width="8"/><path d="M150 43 q55 45 8 78 q-42 28 -70 -8" fill="none" stroke="#7b5cc9" stroke-width="8"/>${needle(95,150,330,70,"needle")}<text x="35" y="185" font-size="16" font-weight="700">tail</text><text x="255" y="185" font-size="16" font-weight="700">working yarn →</text>${arrow(205,70,285,120)}`;
+ else if(kind==="caston") inner=`${needle(35,95,345,95,"needle")}${[70,115,160,205,250].map(x=>loop(x,95,"#0e7285")).join("")}<path d="M70 110 q90 55 180 0" fill="none" stroke="#7b5cc9" stroke-width="6"/><text x="35" y="180" font-size="16" font-weight="700">long tail (measure first!)</text><text x="245" y="55" font-size="16" font-weight="700">working yarn</text>`;
+ else if(kind==="knit") inner=`${needle(35,80,300,80,"full needle")}${needle(90,155,350,70,"empty needle")}${[90,140,190].map(x=>loop(x,82,"#0e7285")).join("")}<path d="M300 150 q45 -60 5 -95" fill="none" stroke="#7b5cc9" stroke-width="7"/><text x="235" y="185" font-size="16" font-weight="700">yarn BEHIND</text>${arrow(250,150,205,92)}`;
+ else if(kind==="purl") inner=`${needle(35,80,300,80,"full needle")}${needle(350,155,105,65,"empty needle")}${[90,140,190].map(x=>loop(x,82,"#7b5cc9")).join("")}<path d="M70 165 q80 -35 150 -70" fill="none" stroke="#f2764f" stroke-width="7"/><text x="35" y="190" font-size="16" font-weight="700">yarn in FRONT</text>${arrow(180,145,150,92)}`;
+ else if(kind==="between") inner=`${needle(35,95,190,95,"needle")}${needle(210,95,365,95,"needle")}<path d="M200 165 L200 105" stroke="#f2764f" stroke-width="8"/>${arrow(200,170,200,112)}<text x="92" y="190" font-size="18" font-weight="800" fill="#1e7d4f">BETWEEN tips ✓</text><path d="M285 45 q35 -28 65 0" fill="none" stroke="#c0392b" stroke-width="6" stroke-dasharray="8 7"/><text x="255" y="35" font-size="16" font-weight="800" fill="#c0392b">over = extra loop ✗</text>`;
+ else if(kind==="k2tog") inner=`${needle(35,80,310,80,"full needle")}${needle(95,160,255,72,"empty needle through BOTH")}${loop(150,82,"#0e7285")}${loop(195,82,"#7b5cc9")}<text x="120" y="190" font-size="17" font-weight="800">2 loops in → 1 stitch out</text>`;
+ else if(kind==="bindoff") inner=`${needle(35,90,330,90,"needle")}${[80,130,180,230].map(x=>loop(x,92,"#0e7285")).join("")}${arrow(95,55,150,82)}<text x="55" y="180" font-size="17" font-weight="800">lift 1st stitch over 2nd, off</text><text x="55" y="205" font-size="15">keep it loose + stretchy</text>`;
+ else inner=`<path d="M110 35 V175 M250 35 V175" stroke="#0e7285" stroke-width="8"/><path d="M110 55 L250 85 L110 115 L250 145" fill="none" stroke="#f2764f" stroke-width="6" stroke-dasharray="10 7"/><text x="55" y="25" font-size="16" font-weight="700">edge</text><text x="235" y="25" font-size="16" font-weight="700">edge</text><text x="70" y="205" font-size="16" font-weight="800">sew inside-out · tack, never cut</text>`;
+ return `<svg class="diagram" viewBox="0 0 380 220" role="img" aria-label="${esc(kind)} diagram">${inner}</svg>`;
+}
+function uid(){return "rp"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function realProject(id){return (state.realProjects||[]).find(p=>p.id===id);}
+function blankProject(){return {id:uid(),name:"",who:"",yarn:"",needle:"",strands:1,targetLoops:"",targetRows:"",targetInches:"",currentRow:0,currentLoops:"",currentHeight:"",nextStep:"",status:"In progress",photo:"",createdAt:Date.now(),updatedAt:Date.now()};}
+function exampleSock(){const p=blankProject();Object.assign(p,{name:"Steve's mom sock 1",who:"Steve's mom — women's size 8",yarn:"Teal variegated",needle:"Repaired fragile 5 mm bamboo circular — knit gently",strands:1,targetLoops:36,targetRows:44,targetInches:10,currentRow:24,currentLoops:36,currentHeight:6,nextStep:"16 ribbing rows: knit 1, knit 2, purl 1, purl 2 ×9, stay at 36 loops, to about 10 inches. Then 4 toe-decrease rows. Row count about 24 is uncertain — height is the checkpoint. Loose purple edge loop: tack flat inside later, do not cut. No safety-pin markers.",status:"Parked"});return p;}
+let editingId=null,draftPhoto=null,pendingImport=null;
+function projectCard(p){
+ return `<section class="card proj"><div class="pad">
+ ${p.photo?`<img class="projphoto" src="${p.photo}" alt="Photo of ${esc(p.name)}">`:""}
+ <h3>🧶 ${esc(p.name||"Unnamed project")}</h3>
+ <p class="meta">${p.who?`For ${esc(p.who)}<br>`:""}${esc(p.status||"In progress")} · Row ${esc(p.currentRow||0)}${p.targetRows?" of "+esc(p.targetRows):""} · Loops ${esc(p.currentLoops||"—")}${p.targetLoops?" / target "+esc(p.targetLoops):""}${p.currentHeight?` · ${esc(p.currentHeight)} in tall`:""}<br>
+ ${p.yarn?`Yarn: ${esc(p.yarn)} · `:""}${p.needle?`Needles: ${esc(p.needle)} · `:""}${p.strands?esc(p.strands)+" strand(s)":""}</p>
+ ${p.nextStep?`<div class="look"><b>Next:</b> ${esc(p.nextStep)}</div>`:""}
+ <button class="btn btn-coral" data-v2="stitch-open" data-id="${p.id}">▶ Stitch-by-stitch</button>
+ <div style="height:8px"></div>
+ <div class="btn-row">
+  <button class="btn btn-soft btn-small" data-v2="project-edit" data-id="${p.id}">Edit</button>
+  <button class="btn btn-soft btn-small" data-v2="project-clone" data-id="${p.id}">Clone</button>
+  <button class="btn btn-ghost btn-small" data-v2="project-delete" data-id="${p.id}">Delete</button>
+ </div></div></section>`;
+}
+function realProjectsHTML(){
+ const list=state.realProjects||[];
+ return `<h2 class="sec">🧶 My Real Projects</h2>
+ <p class="sub">Your actual knitting, parked safely. Multiple projects welcome — Loopy remembers each one.</p>
+ ${list.length?list.map(projectCard).join(""):`<section class="card"><p style="margin-top:0">No real projects yet. Add the thing already on your needles.</p></section>`}
+ <button class="btn btn-primary" data-v2="project-new">+ Add my project</button>
+ <div style="height:8px"></div>
+ <button class="btn btn-soft" data-v2="project-example">Add my current sock as an example</button>
+ <p class="small center">The example is editable and only added when you tap.</p>`;
+}
+function renderProjects(){
+ app.innerHTML=headerHTML()+realProjectsHTML()+`
+ <section class="card center"><h3>Need a technique?</h3>
+ <button class="btn btn-soft" data-v2="nav" data-id="howtos">Visual how-tos 👀</button></section>`;
+ bind();
+}
+function field(label,id,val,type,ph){return `<label class="q" for="${id}">${label}</label><input class="field" id="${id}" type="${type||"text"}" value="${esc(val??"")}" placeholder="${esc(ph||"")}" ${type==="number"?'inputmode="decimal" step="any" min="0"':""}>`;}
+function renderProjectEdit(){
+ const p=editingId?realProject(editingId):blankProject();
+ if(!p){go("projects");return;}
+ const photo=draftPhoto!==null?draftPhoto:(p.photo||"");
+ app.innerHTML=headerHTML()+`<section class="card">
+ <h2 style="margin-top:0">${editingId?"Edit project":"Add my project"}</h2>
+ ${field("Project name","f-name",p.name,"text","e.g. Sock 1")}
+ ${field("Who is it for?","f-who",p.who,"text","e.g. Steve's mom, size 8")}
+ ${field("Yarn","f-yarn",p.yarn,"text","color / type")}
+ ${field("Needle size","f-needle",p.needle,"text","e.g. 5 mm circular")}
+ <div class="grid2">${field("Strands held together","f-strands",p.strands,"number")}${field("Status","f-status",p.status,"text","In progress / Parked / Finished")}</div>
+ <div class="grid2">${field("Target loops","f-targetLoops",p.targetLoops,"number")}${field("Current loops","f-currentLoops",p.currentLoops,"number")}</div>
+ <div class="grid2">${field("Target rows","f-targetRows",p.targetRows,"number")}${field("Current row","f-currentRow",p.currentRow,"number")}</div>
+ <div class="grid2">${field("Target inches","f-targetInches",p.targetInches,"number")}${field("Current height (inches)","f-currentHeight",p.currentHeight,"number")}</div>
+ <label class="q" for="f-nextStep">Next step / note for future-you</label>
+ <textarea id="f-nextStep" placeholder="Exactly where to start next time">${esc(p.nextStep||"")}</textarea>
+ <label class="q">Project photo</label>
+ ${photo?`<img class="projphoto" src="${photo}" alt="Project photo preview">`:`<p class="small">No photo yet. A photo helps future-you recognize the project instantly.</p>`}
+ <label class="btn btn-soft" for="f-photo" style="display:block">📷 ${photo?"Replace photo":"Add photo"}</label>
+ <input id="f-photo" type="file" accept="image/*" class="hidden">
+ ${photo?`<div style="height:8px"></div><button class="btn btn-ghost btn-small" data-v2="photo-remove">Remove photo</button>`:""}
+ <div style="height:14px"></div>
+ <button class="btn btn-primary" data-v2="project-save">Save project</button>
+ <div style="height:8px"></div>
+ <button class="btn btn-soft" data-v2="nav" data-id="projects">Cancel</button>
+ </section>`;
+ bind();
+ const input=document.getElementById("f-photo");
+ input.addEventListener("change",()=>handlePhoto(input.files&&input.files[0]));
+}
+function handlePhoto(file){
+ if(!file) return;
+ const reader=new FileReader();
+ reader.onerror=()=>toast("That photo would not open. Try another one.");
+ reader.onload=()=>{
+  const img=new Image();
+  img.onerror=()=>toast("That photo would not open. Try another one.");
+  img.onload=()=>{
+   const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
+   const c=document.createElement("canvas");
+   c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   draftPhoto=c.toDataURL("image/jpeg",0.72);
+   renderProjectEdit();toast("Photo added 📷 Save the project to keep it.");
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+function readProjectForm(existing){
+ const v=id=>document.getElementById(id).value.trim();
+ const num=id=>{const x=v(id);return x===""?"":Number(x);};
+ return Object.assign(existing||blankProject(),{
+  name:v("f-name")||"Unnamed project",who:v("f-who"),yarn:v("f-yarn"),needle:v("f-needle"),
+  strands:num("f-strands")||1,status:v("f-status")||"In progress",
+  targetLoops:num("f-targetLoops"),currentLoops:num("f-currentLoops"),
+  targetRows:num("f-targetRows"),currentRow:num("f-currentRow")||0,
+  targetInches:num("f-targetInches"),currentHeight:num("f-currentHeight"),
+  nextStep:v("f-nextStep"),photo:draftPhoto!==null?draftPhoto:((existing&&existing.photo)||""),
+  updatedAt:Date.now()});
+}
+/* stitch session */
+function parseCustom(seq){
+ const out=[];const tokens=String(seq||"").toUpperCase().replace(/,/g," ").split(/\s+/).filter(Boolean);
+ for(const t of tokens){const m=t.match(/^([KP])(\d*)$/);if(!m)continue;const n=Math.min(50,parseInt(m[2]||"1",10));for(let i=0;i<n;i++)out.push(m[1]==="K"?"knit":"purl");}
+ return out.length?out:["knit"];
+}
+function stitchSequence(sess){
+ const loops=Math.max(1,parseInt(sess.loops,10)||1);let base=[];
+ if(sess.preset==="ribbing")base=["knit","knit","purl","purl"];
+ else if(sess.preset==="purl")base=["purl"];
+ else if(sess.preset==="custom")base=parseCustom(sess.custom);
+ else base=["knit"];
+ const seq=[];for(let i=0;i<loops;i++)seq.push(base[i%base.length]);return seq;
+}
+function stitchLabel(sess,idx){
+ const seq=stitchSequence(sess),type=seq[idx];
+ if(sess.preset==="ribbing"){const pos=idx%4;return {type,text:(type==="knit"?"Knit ":"Purl ")+((pos%2)+1),repeat:Math.floor(idx/4)+1,repeats:Math.ceil(seq.length/4)};}
+ let run=1;for(let i=idx-1;i>=0&&seq[i]===type;i--)run++;
+ return {type,text:(type==="knit"?"Knit ":"Purl ")+run,repeat:1,repeats:1};
+}
+function ensureStitch(){
+ if(!state.stitch)state.stitch={projectId:null,projectName:"Practice row",preset:"ribbing",custom:"K2 P2",loops:36,row:1,index:0,parkedAt:null,checkpoint:false,lastCommand:""};
+ return state.stitch;
+}
+function startStitchForProject(p){
+ const loops=parseInt(p.currentLoops||p.targetLoops,10)||36;
+ const prev=state.stitch;
+ if(prev&&prev.projectId===p.id&&prev.index>=0){state.view="stitch";save();render();window.scrollTo(0,0);return;}
+ state.stitch={projectId:p.id,projectName:p.name,preset:"ribbing",custom:"K2 P2",loops:loops,row:(parseInt(p.currentRow,10)||0)+1,index:0,parkedAt:null,checkpoint:false,lastCommand:""};
+ state.view="stitch";save();render();window.scrollTo(0,0);
+}
+function stitchAdvance(){
+ const s=ensureStitch(),seq=stitchSequence(s);
+ s.checkpoint=false;
+ if(s.index<seq.length-1)s.index++;
+ else{s.index=0;s.row++;s.checkpoint=true;}
+ s.parkedAt=null;syncStitchProject();save();
+}
+function stitchUndo(){
+ const s=ensureStitch(),seq=stitchSequence(s);s.checkpoint=false;
+ if(s.index>0)s.index--;else if(s.row>1){s.row--;s.index=seq.length-1;}
+ syncStitchProject();save();
+}
+function syncStitchProject(){
+ const s=ensureStitch();if(!s.projectId)return;const p=realProject(s.projectId);if(!p)return;
+ p.currentLoops=s.loops;p.currentRow=Math.max(0,s.row-1);p.updatedAt=Date.now();
+}
+function whereAmIText(){
+ const s=ensureStitch(),seq=stitchSequence(s),lab=stitchLabel(s,s.index);
+ return `Row ${s.row}. ${lab.text}. Stitch ${s.index+1} of ${seq.length}${s.preset==="ribbing"?`, repeat ${lab.repeat} of ${lab.repeats}`:""}.`;
+}
+function renderStitch(){
+ const s=ensureStitch(),seq=stitchSequence(s),lab=stitchLabel(s,Math.min(s.index,seq.length-1));
+ const prevType=s.index>0?seq[s.index-1]:(s.row>1?seq[seq.length-1]:null);
+ const switching=prevType&&prevType!==lab.type;
+ app.innerHTML=headerHTML()+`
+ <section class="card stitchcard">
+  <div class="kicker">${esc(s.projectName||"Stitch-by-stitch")}</div>
+  <p class="small" style="margin:6px 0 0">${esc(HAND_TEXT[state.settings.hand])}</p>
+  <div class="stitchmeta">Row <b>${s.row}</b> · Stitch <b>${s.index+1} of ${seq.length}</b>${s.preset==="ribbing"?` · Repeat <b>${lab.repeat} of ${lab.repeats}</b>`:""}</div>
+  <div class="progressbar"><i style="width:${Math.round(s.index/seq.length*100)}%"></i></div>
+  <div class="giantstitch ${lab.type}">${esc(lab.text)}</div>
+  <p class="center" style="font-size:1.15rem;margin:0">${lab.type==="knit"?"Yarn behind the work.":"Yarn in front, between the tips."}</p>
+  ${switching?`<div class="checkpoint"><b>Switching ${prevType} → ${lab.type}:</b> move yarn <b>BETWEEN</b> the needle tips — never over the needle.</div>`:""}
+  ${s.checkpoint?`<div class="look"><b>✓ Row complete checkpoint.</b><br>Touch-count your loops. Stay at <b>${s.loops} loops</b>. Measure height if this row was a checkpoint row.<br><br>
+   <div class="btn-row"><button class="btn btn-primary btn-small" data-v2="checkpoint-ok">Count matches ✓</button>
+   <button class="btn btn-soft btn-small" data-v2="nav" data-id="rescue">Count is off 🛟</button></div></div>`:""}
+  <div style="height:14px"></div>
+  <button class="btn btn-coral giantbtn" data-v2="stitch-done">Done — next stitch ✓</button>
+  <div style="height:10px"></div>
+  <div class="btn-row">
+   <button class="btn btn-soft" data-v2="stitch-undo">↩ Undo</button>
+   <button class="btn btn-ghost" data-v2="stitch-park">🔖 Pause / Park it</button>
+  </div>
+  <p class="center"><button class="linkbtn" data-v2="nav" data-id="howtos">👀 Show me how</button>
+  <button class="linkbtn" data-v2="nav" data-id="projects">My projects</button></p>
+ </section>
+ ${voiceHTML()}
+ <section class="card">
+  <h3 style="margin-top:0">Row setup</h3>
+  <label class="q" for="st-preset">Pattern</label>
+  <select class="field" id="st-preset">
+   <option value="ribbing" ${s.preset==="ribbing"?"selected":""}>K2 / P2 ribbing — knit 1, knit 2, purl 1, purl 2</option>
+   <option value="knit" ${s.preset==="knit"?"selected":""}>All knit</option>
+   <option value="purl" ${s.preset==="purl"?"selected":""}>All purl</option>
+   <option value="custom" ${s.preset==="custom"?"selected":""}>Custom sequence</option>
+  </select>
+  <label class="q" for="st-custom">Custom sequence (K = knit, P = purl)</label>
+  <input class="field" id="st-custom" value="${esc(s.custom||"K2 P2")}" placeholder="K2 P2 or K1 P1 K3">
+  <div class="grid2">
+   <div><label class="q" for="st-loops">Loops in this row</label><input class="field" id="st-loops" type="number" min="1" value="${s.loops}"></div>
+   <div><label class="q" for="st-row">Row number</label><input class="field" id="st-row" type="number" min="1" value="${s.row}"></div>
+  </div>
+  <button class="btn btn-soft" data-v2="stitch-setup">Apply row setup</button>
+  <p class="small">Applying setup restarts this row at stitch 1. Your exact place saves automatically after every stitch.</p>
+ </section>`;
+ bind();
+}
+/* how-tos */
+function renderHowtos(){
+ const h=HOWTOS.find(x=>x.id===state.howtoId);
+ app.innerHTML=headerHTML()+`
+ <section class="hero" style="padding-top:0"><img src="assets/loopy-thinking.svg" alt="Loopy thinking" style="width:180px">
+ <h2>Visual how-tos 👀</h2><p>Plain steps, a diagram, what right looks like, and the common mistake.</p></section>
+ <div class="rescue-grid">${HOWTOS.map(x=>`<button data-v2="howto-open" data-id="${x.id}" aria-pressed="${state.howtoId===x.id}">${esc(x.title)}</button>`).join("")}</div>
+ ${h?`<section class="card stepcard"><h2>${esc(h.title)}</h2>
+  ${diagramSVG(h.diagram)}
+  <ol class="howsteps">${h.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+  <div class="look"><b>👀 What correct looks like:</b><br>${esc(h.right)}</div>
+  <div class="checkpoint"><b>Common mistake:</b><br>${esc(h.mistake)}</div>
+  <p class="body"><b>Your hands:</b> ${esc(h.hand)}</p>
+  <p class="small">${esc(HAND_TEXT[state.settings.hand])}</p>
+  <button class="btn btn-primary" data-v2="nav" data-id="stitch">Back to stitch-by-stitch →</button>
+ </section>`:`<p class="sub center" style="margin-top:16px">Tap a technique. Diagrams are labelled for needle, yarn, and tail.</p>`}`;
+ bind();
+}
+/* backup */
+function backupPayload(){return {app:"neurospicy-knitting-navigator",version:VERSION,exportedAt:new Date().toISOString(),state:state};}
+function validateBackup(obj){
+ if(!obj||typeof obj!=="object")throw new Error("That file is not a Knitting Navigator backup.");
+ const s=obj.state||obj;
+ if(!s||typeof s!=="object"||!s.settings||typeof s.settings!=="object")throw new Error("That backup is missing app settings.");
+ if(s.realProjects!==undefined&&!Array.isArray(s.realProjects))throw new Error("That backup has damaged project data.");
+ if(s.progress!==undefined&&(typeof s.progress!=="object"||Array.isArray(s.progress)))throw new Error("That backup has damaged starter-project data.");
+ return s;
+}
+function backupSummary(s){
+ return `${(s.realProjects||[]).length} real project(s), ${Object.keys(s.progress||{}).length} starter project record(s), settings ${s.settings&&s.settings.hand?s.settings.hand+"-handed":"included"}${s.stitch?", stitch place row "+s.stitch.row:""}.`;
+}
+function backupHTML(){
+ return `<section class="card"><h3 style="margin-top:0">💾 Backup & restore</h3>
+ <p class="small">Export saves settings, starter progress, real projects with photos, counters, and your exact stitch place in one JSON file. Keep it somewhere safe.</p>
+ <button class="btn btn-primary" data-v2="backup-export">Download backup</button>
+ <div style="height:8px"></div>
+ <button class="btn btn-soft" data-v2="backup-copy">Copy backup text</button>
+ <label class="q" for="backup-file">Restore from a backup file</label>
+ <input class="field" id="backup-file" type="file" accept=".json,application/json">
+ <label class="q" for="backup-text">Or paste backup text</label>
+ <textarea id="backup-text" placeholder="Paste backup JSON here"></textarea>
+ <button class="btn btn-soft" data-v2="backup-preview">Preview restore</button>
+ <div id="backup-result">${pendingImport?`<div class="look"><b>Ready to restore:</b> ${esc(backupSummary(pendingImport))}<br>This replaces everything currently in the app.</div>
+ <button class="btn btn-coral" data-v2="backup-confirm">Yes — restore this backup</button>`:""}</div>
+ </section>
+ <section class="card"><h3 style="margin-top:0">Version & updates</h3>
+ <p class="small">You are on <b>${VERSION}</b>. The app checks for the newest version when it opens online.</p>
+ <button class="btn btn-soft" data-v2="check-updates">Check for updates / reload</button></section>`;
+}
+/* voice */
+let voiceListening=false,voiceRec=null,lastVoiceAt=0,lastVoiceCmd="";
+function voiceSupported(){return !!(window.AndroidVoice&&window.AndroidVoice.start)||!!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+function voiceHTML(){
+ const on=state.settings.voiceReplies;
+ return `<section class="card voicecard">
+ <h3 style="margin-top:0">🎤 Hands-free voice</h3>
+ <p class="small">Tap start, allow the microphone, then say <b>“next”</b> after each stitch. Also: “undo”, “pause” / “park it”, “where am I”, “repeat”, “help”. Unrelated speech is ignored. No audio is recorded or saved by the app; recognition may use your device/browser speech service.</p>
+ <div class="voicestate ${voiceListening?"listening":""}" id="voice-state">${voiceListening?"🔴 Listening… say “next”":"⚪ Not listening"}</div>
+ <div style="height:10px"></div>
+ <button class="btn ${voiceListening?"btn-coral":"btn-primary"} giantbtn" data-v2="voice-toggle">${voiceListening?"Stop listening":"🎤 Start listening"}</button>
+ ${state.stitch&&state.stitch.lastCommand?`<p class="small center">Last command heard: “${esc(state.stitch.lastCommand)}”</p>`:""}
+ <label class="check"><input type="checkbox" id="voice-replies" ${on?"checked":""}><span><b>Voice replies</b> — Loopy reads the next stitch and row checkpoints aloud.</span></label>
+ ${voiceSupported()?"":`<div class="look">Voice recognition is not available in this browser. In Chrome or the updated Android app it should work; big tap buttons still work everywhere.</div>`}
+ </section>`;
+}
+function speak(text){
+ if(!state.settings.voiceReplies)return;
+ try{
+  if(window.AndroidVoice&&window.AndroidVoice.speak){window.AndroidVoice.speak(text);return;}
+  if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=0.95;speechSynthesis.speak(u);}
+ }catch(e){}
+}
+function parseVoiceCommand(raw){
+ const t=" "+String(raw||"").toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim()+" ";
+ if(/\b(where am i|repeat|what stitch|what row)\b/.test(t))return "where";
+ if(/\b(park it|pause|stop listening|take a break)\b/.test(t))return "pause";
+ if(/\b(undo|back|go back|oops)\b/.test(t))return "undo";
+ if(/\b(row done|finish row|end of row)\b/.test(t))return "rowdone";
+ if(/\b(help|commands|what can i say)\b/.test(t))return "help";
+ if(/\b(next|done|got it|okay next|ok next)\b/.test(t))return "next";
+ return null;
+}
+function handleVoiceText(raw){
+ const cmd=parseVoiceCommand(raw);if(!cmd)return false;
+ const now=Date.now();
+ if(cmd===lastVoiceCmd&&now-lastVoiceAt<1200)return false;
+ lastVoiceCmd=cmd;lastVoiceAt=now;
+ const s=ensureStitch();s.lastCommand=String(raw).slice(0,80);
+ if(cmd==="next"){stitchAdvance();render();speak(s.checkpoint?"Row complete. Touch-count your loops. Stay at "+s.loops+".":whereAmIText());}
+ else if(cmd==="undo"){stitchUndo();render();speak("Undone. "+whereAmIText());}
+ else if(cmd==="where"){save();render();const old=state.settings.voiceReplies;state.settings.voiceReplies=true;speak(whereAmIText());state.settings.voiceReplies=old;toast(whereAmIText());}
+ else if(cmd==="help"){save();render();toast("Say: next, undo, pause, where am I, row done, help.");const old=state.settings.voiceReplies;state.settings.voiceReplies=true;speak("Say next, undo, pause, where am I, row done, or help.");state.settings.voiceReplies=old;}
+ else if(cmd==="rowdone"){
+   const seq=stitchSequence(s);
+   if(s.index>=seq.length-3){while(s.index!==0||!s.checkpoint){const before=s.row;stitchAdvance();if(s.row!==before)break;}render();speak("Row complete. Touch-count your loops.");}
+   else{save();render();toast("Not near the row end yet — "+whereAmIText());speak("Not near the row end yet. "+whereAmIText());}
+ }
+ else if(cmd==="pause"){stopVoice();s.parkedAt=Date.now();save();go(s.projectId?"projects":"home");toast("Parked 🔖 "+whereAmIText());}
+ return true;
+}
+window.__nknVoiceResult=function(text){handleVoiceText(text);};
+window.__nknVoiceState=function(listening,msg){
+ voiceListening=!!listening;
+ const el=document.getElementById("voice-state");
+ if(el){el.textContent=voiceListening?"🔴 Listening… say “next”":(msg||"⚪ Not listening");el.classList.toggle("listening",voiceListening);}
+ if(state.view==="stitch"&&!voiceListening)render();
+};
+function startVoice(){
+ if(window.AndroidVoice&&window.AndroidVoice.start){voiceListening=true;render();window.AndroidVoice.start();return;}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("Voice recognition is not available in this browser.");return;}
+ voiceRec=new SR();voiceRec.lang="en-US";voiceRec.continuous=true;voiceRec.interimResults=false;voiceRec.maxAlternatives=3;
+ voiceRec.onresult=e=>{
+   for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;
+     for(let a=0;a<e.results[i].length;a++){if(handleVoiceText(e.results[i][a].transcript))break;}}
+ };
+ voiceRec.onerror=e=>{
+   if(e.error==="not-allowed"||e.error==="service-not-allowed"){voiceListening=false;render();toast("Microphone permission was blocked. Allow mic access, then tap Start listening again.");}
+ };
+ voiceRec.onend=()=>{if(voiceListening){try{voiceRec.start();}catch(e){voiceListening=false;render();}}};
+ voiceListening=true;render();
+ try{voiceRec.start();}catch(e){voiceListening=false;render();toast("Voice could not start. Tap Start listening again.");}
+}
+function stopVoice(){
+ voiceListening=false;
+ try{if(window.AndroidVoice&&window.AndroidVoice.stop)window.AndroidVoice.stop();}catch(e){}
+ try{if(voiceRec)voiceRec.stop();}catch(e){}
+}
+/* v2 actions */
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-v2]");if(!el)return;
+ const act=el.dataset.v2,id=el.dataset.id;
+ if(act==="nav"){if(id!=="stitch")stopVoice();go(id);}
+ else if(act==="project-new"){editingId=null;draftPhoto=null;go("project-edit");}
+ else if(act==="project-edit"){editingId=id;draftPhoto=null;go("project-edit");}
+ else if(act==="project-example"){
+   if((state.realProjects||[]).some(p=>p.name==="Steve's mom sock 1")&&!confirm("That example is already in My Real Projects. Add another copy?"))return;
+   state.realProjects.push(exampleSock());save();render();toast("Sock example added 🧦 Edit it anytime.");
+ }
+ else if(act==="project-save"){
+   const existing=editingId?realProject(editingId):null;
+   const p=readProjectForm(existing?Object.assign({},existing):null);
+   if(existing)Object.assign(existing,p);else state.realProjects.push(p);
+   if(!save()){toast("Storage is full — try removing a project photo, then save again.");return;}
+   editingId=null;draftPhoto=null;go("projects");toast("Project saved 🧶");
+ }
+ else if(act==="photo-remove"){draftPhoto="";renderProjectEdit();}
+ else if(act==="project-clone"){
+   const p=realProject(id);if(!p)return;
+   const c=JSON.parse(JSON.stringify(p));c.id=uid();
+   c.name=(p.name||"Project").replace(/\s*\d+\s*$/,"")+" 2";
+   c.currentRow=0;c.currentHeight="";c.photo="";c.status="Not started";
+   c.nextStep="Clone of "+(p.name||"project")+" — same setup and targets, fresh progress. Match the measurements.";
+   c.createdAt=Date.now();c.updatedAt=Date.now();
+   state.realProjects.push(c);save();render();toast("Cloned as "+c.name+" 🧦");
+ }
+ else if(act==="project-delete"){
+   const p=realProject(id);if(!p)return;
+   if(confirm("Delete “"+(p.name||"this project")+"”? This cannot be undone. Export a backup first if unsure.")){
+     state.realProjects=state.realProjects.filter(x=>x.id!==id);
+     if(state.stitch&&state.stitch.projectId===id)state.stitch.projectId=null;
+     save();render();toast("Project deleted.");
+   }
+ }
+ else if(act==="stitch-open"){const p=realProject(id);if(p)startStitchForProject(p);}
+ else if(act==="stitch-done"){stitchAdvance();render();speak(ensureStitch().checkpoint?"Row complete. Touch-count your loops.":whereAmIText());}
+ else if(act==="stitch-undo"){stitchUndo();render();}
+ else if(act==="checkpoint-ok"){ensureStitch().checkpoint=false;save();render();toast("Count matches ✓ Next row, same rhythm.");}
+ else if(act==="stitch-park"){stopVoice();const s=ensureStitch();s.parkedAt=Date.now();save();go(s.projectId?"projects":"home");toast("Parked 🔖 "+whereAmIText());}
+ else if(act==="stitch-setup"){
+   const s=ensureStitch();
+   s.preset=document.getElementById("st-preset").value;
+   s.custom=document.getElementById("st-custom").value;
+   s.loops=Math.max(1,parseInt(document.getElementById("st-loops").value,10)||1);
+   s.row=Math.max(1,parseInt(document.getElementById("st-row").value,10)||1);
+   s.index=0;s.checkpoint=false;syncStitchProject();save();render();toast("Row setup applied.");
+ }
+ else if(act==="starter-stitch"){
+   const p=project(state.active)||PROJECTS[0],pr=prog(p.id);
+   state.stitch={projectId:null,projectName:p.name+" — Step "+(pr.step+1),preset:"ribbing",custom:"K2 P2",loops:pr.stitches||36,row:(pr.row||0)+1,index:0,parkedAt:null,checkpoint:false,lastCommand:""};
+   save();go("stitch");
+ }
+ else if(act==="howto-open"){state.howtoId=id;save();render();window.scrollTo(0,document.body.scrollHeight);}
+ else if(act==="voice-toggle"){if(voiceListening){stopVoice();render();}else startVoice();}
+ else if(act==="backup-export"){
+   const text=JSON.stringify(backupPayload(),null,2);
+   if(window.AndroidVoice&&window.AndroidVoice.shareText){window.AndroidVoice.shareText(text);toast("Choose where to save your backup 💾");return;}
+   try{
+     const blob=new Blob([text],{type:"application/json"});
+     const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+     a.download="knitting-navigator-backup-"+new Date().toISOString().slice(0,10)+".json";
+     document.body.appendChild(a);a.click();a.remove();
+     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+     toast("Backup downloaded 💾");
+   }catch(err){toast("Download was blocked — use Copy backup text instead.");}
+ }
+ else if(act==="backup-copy"){
+   const text=JSON.stringify(backupPayload());
+   const ta=document.getElementById("backup-text");ta.value=text;ta.select();
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast("Backup copied 💾"),()=>toast("Backup text is in the box — copy it manually."));
+   else{try{document.execCommand("copy");toast("Backup copied 💾");}catch(err){toast("Backup text is in the box — copy it manually.");}}
+ }
+ else if(act==="backup-preview"){
+   const finish=text=>{
+     try{pendingImport=validateBackup(JSON.parse(text));render();toast("Backup looks valid — review, then confirm restore.");}
+     catch(err){pendingImport=null;render();toast(err.message||"That backup could not be read.");}
+   };
+   const file=document.getElementById("backup-file").files[0];
+   if(file){const r=new FileReader();r.onload=()=>finish(r.result);r.onerror=()=>toast("That file would not open.");r.readAsText(file);}
+   else{const text=document.getElementById("backup-text").value.trim();
+     if(!text){toast("Choose a backup file or paste backup text first.");return;}finish(text);}
+ }
+ else if(act==="backup-confirm"){
+   if(!pendingImport)return;
+   if(!confirm("Restore this backup? It replaces current settings, projects, counters, and stitch place."))return;
+   state=migrateState(pendingImport);pendingImport=null;
+   if(!save()){toast("Restore failed: storage full. Remove photos and try again.");return;}
+   go("home");toast("Backup restored 💾 Welcome back.");
+ }
+ else if(act==="check-updates"){
+   toast("Checking for the newest version…");
+   if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).finally(()=>location.reload());
+   else location.reload();
+ }
+});
+document.addEventListener("change",e=>{
+ if(e.target.id==="voice-replies"){state.settings.voiceReplies=e.target.checked;save();
+   if(e.target.checked){const old=true;speak(whereAmIText());}toast(e.target.checked?"Voice replies on 🔊":"Voice replies off.");}
+});
 
 /* ---------- actions ---------- */
 function bind(){

@@ -39,6 +39,9 @@ more than knitting help.
 - **Visual how-tos (v0.2)** — labelled diagrams and plain steps for slip
   knot, cast-on/tail length, knit, purl, yarn-between-tips, knit 2
   together, bind off, and seaming/tacking.
+- **Draft-safe project editing (v0.2.1)** — adding, replacing, or removing
+  a project photo never erases typed details; the form autosaves as a
+  draft and is restored after accidental navigation or reload.
 - **Backup & restore (v0.2)** — export/import one JSON file with settings,
   projects (including photos), counters, and exact stitch place.
 
@@ -59,4 +62,4 @@ python3 -m http.server 8766 --directory .
 # open http://localhost:8766/
 ```
 
-Version: v0.2.0
+Version: v0.2.1

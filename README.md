@@ -32,10 +32,13 @@ more than knitting help.
 - **Stitch-by-stitch mode (v0.2)** — one giant stitch at a time
   (knit 1, knit 2, purl 1, purl 2), repeat/row tracking, undo, exact
   park/resume, and row-complete touch-count checkpoints.
-- **Hands-free voice (v0.2)** — say "next", "undo", "pause / park it",
-  "where am I", "row done", or "help". Optional voice replies read the
-  next stitch aloud. No audio is recorded or saved by the app; recognition
-  may use the device/browser speech service.
+- **Hands-free voice (v0.2, improved v0.2.2)** — say "next", "next four",
+  "knit" / "purl", "undo", "park it", "where am I", or "help". Loopy's
+  voice can be chosen from the voices actually on the device, previewed,
+  and adjusted for pitch and speed (recommended: warmer/lower, slightly
+  slower). Reply modes: off, next stitch only, next stitch + checkpoints,
+  or chatty. No audio is recorded or saved by the app; recognition may
+  use the device/browser speech service.
 - **Visual how-tos (v0.2)** — labelled diagrams and plain steps for slip
   knot, cast-on/tail length, knit, purl, yarn-between-tips, knit 2
   together, bind off, and seaming/tacking.
@@ -62,4 +65,4 @@ python3 -m http.server 8766 --directory .
 # open http://localhost:8766/
 ```
 
-Version: v0.2.1
+Version: v0.2.2

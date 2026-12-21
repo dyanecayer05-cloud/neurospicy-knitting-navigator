@@ -125,6 +125,9 @@ nav.bottom button[aria-current="page"]{background:var(--lav);color:var(--ink)}
 .howsteps li{margin:10px 0}
 .voicestate{text-align:center;font-weight:800;font-size:1.15rem;padding:16px;border-radius:16px;background:#f3ecfd}
 .voicestate.listening{background:#ffe3d9;color:#8a2d12}
+.voiceheard{background:#fff;border:2px dashed #d9c8f5;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}
+input[type=range]{width:100%;min-height:48px;accent-color:var(--teal)}
+.sliderrow{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-top:8px}
 @media(max-width:430px){.grid2{grid-template-columns:1fr 1fr}nav.bottom button{font-size:.74rem}}
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
@@ -146,7 +149,7 @@ nav.bottom button[aria-current="page"]{background:var(--lav);color:var(--ink)}
 
 <script>
 "use strict";
-const VERSION = "v0.2.1";
+const VERSION = "v0.2.2";
 const STORE_KEY = "neurospicy-knitting-navigator-v1";
 
 /* ---------- content ---------- */
@@ -241,12 +244,19 @@ const CHEERS = {
 
 /* ---------- state ---------- */
 let state = load();
-function defaults(){return {settings:{hand:"left",detail:"tiny",text:"normal",tone:"playful",setupDone:false,voiceReplies:false},
+function defaults(){return {settings:{hand:"left",detail:"tiny",text:"normal",tone:"playful",setupDone:false,voiceReplies:false,voiceMode:"off",voiceName:"",voicePitch:0.85,voiceRate:0.92,voiceFeedback:true},
   progress:{}, active:null, view:"home", rescueId:null, cheer:0,
   realProjects:[], stitch:null, howtoId:null, projectDrafts:{}};}
 function migrateState(raw){
   const d=defaults(); const s=(raw&&typeof raw==="object")?raw:{};
+  const hadVoiceMode=s.settings&&["off","next","checkpoint","chatty"].includes(s.settings.voiceMode);
   s.settings=Object.assign(d.settings,s.settings||{});
+  if(!hadVoiceMode)s.settings.voiceMode=s.settings.voiceReplies?"next":"off";
+  s.settings.voiceReplies=s.settings.voiceMode!=="off";
+  s.settings.voicePitch=Math.min(1.3,Math.max(0.6,parseFloat(s.settings.voicePitch)||0.85));
+  s.settings.voiceRate=Math.min(1.25,Math.max(0.65,parseFloat(s.settings.voiceRate)||0.92));
+  s.settings.voiceName=String(s.settings.voiceName||"");
+  s.settings.voiceFeedback=s.settings.voiceFeedback!==false;
   s.progress=(s.progress&&typeof s.progress==="object"&&!Array.isArray(s.progress))?s.progress:{};
   s.realProjects=Array.isArray(s.realProjects)?s.realProjects:[];
   s.stitch=(s.stitch&&typeof s.stitch==="object")?s.stitch:null;
@@ -398,6 +408,7 @@ function renderSetup(){
       <button class="btn btn-primary" data-act="setup-done">Done — back to projects</button>
       <p class="small center" style="margin-top:12px">${VERSION} · Progress and settings save on this device only.</p>
     </section>
+    ${voiceHTML(true)}
     ${backupHTML()}`;
   bind();
 }
@@ -875,81 +886,300 @@ function backupHTML(){
  <button class="btn btn-soft" data-v2="check-updates">Check for updates / reload</button></section>`;
 }
 /* voice */
-let voiceListening=false,voiceRec=null,lastVoiceAt=0,lastVoiceCmd="";
+let voiceListening=false,voiceRec=null,lastVoiceAt=0,lastVoiceCmd="",lastHeard="",lastHeardMeta="",voiceStatusMsg="",voiceRestartTimer=null,voiceRestartAttempts=0,speakingUntil=0,lastSpokenText="",pendingAdvance=0,cachedVoices=null;
+const LOOPY_PITCH=0.85,LOOPY_RATE=0.92;
 function voiceSupported(){return !!(window.AndroidVoice&&window.AndroidVoice.start)||!!(window.SpeechRecognition||window.webkitSpeechRecognition);}
-function voiceHTML(){
- const on=state.settings.voiceReplies;
+function voiceMode(){return state.settings.voiceMode||(state.settings.voiceReplies?"next":"off");}
+function setVoiceMode(m){state.settings.voiceMode=m;state.settings.voiceReplies=m!=="off";save();}
+function normalizeVoice(v){return {name:String(v.name||""),lang:String(v.lang||""),local:!!(v.local||v.localService),def:!!(v.def||v.default),features:String(v.features||"")};}
+function voiceTone(v){const t=(v.name+" "+v.features).toLowerCase();
+ if(/\b(male|low|deep|warm|bass)\b/.test(t))return "Lower / warm";
+ if(/\b(female|high|bright)\b/.test(t))return "Higher / bright";
+ return "Neutral — preview to hear it";}
+function voiceScore(v){const t=(v.name+" "+v.features).toLowerCase();let n=0;
+ if(/^en[-_]/i.test(v.lang))n+=4; if(/^en[-_]us/i.test(v.lang))n+=2;
+ if(/\b(male|low|deep|warm|bass)\b/.test(t))n+=6;
+ if(/\b(female|high|bright)\b/.test(t))n-=6;
+ if(v.local)n+=2; if(/network|remote/.test(t))n-=1;
+ return n;}
+function getAvailableVoices(force){
+ if(cachedVoices&&!force)return cachedVoices;
+ let list=[];
+ try{
+  if(window.AndroidVoice&&window.AndroidVoice.getVoices){
+   const raw=window.AndroidVoice.getVoices();
+   list=(typeof raw==="string"?JSON.parse(raw||"[]"):raw||[]).map(normalizeVoice);
+  }else if("speechSynthesis" in window){
+   list=speechSynthesis.getVoices().map(normalizeVoice);
+  }
+ }catch(e){list=[];}
+ list=list.filter(v=>v.name&&(!v.lang||/^en/i.test(v.lang)));
+ list.sort((a,b)=>voiceScore(b)-voiceScore(a)||a.name.localeCompare(b.name));
+ if(list.length)cachedVoices=list;
+ return list;
+}
+function recommendedVoice(){const list=getAvailableVoices();return list[0]||null;}
+function selectedVoice(){
+ const list=getAvailableVoices();
+ return list.find(v=>v.name===state.settings.voiceName)||list[0]||null;
+}
+function voiceOptionsHTML(){
+ const list=getAvailableVoices(),sel=selectedVoice();
+ if(!list.length)return `<option value="">Voices loading… tap Preview in a moment</option>`;
+ return list.map((v,i)=>`<option value="${esc(v.name)}" ${sel&&v.name===sel.name?"selected":""}>${i===0?"⭐ Loopy recommended — ":""}${esc(v.name)} (${esc(v.lang||"English")}) · ${esc(voiceTone(v))}</option>`).join("");
+}
+function refreshVoicePicker(){
+ const sel=document.getElementById("voice-name");if(!sel)return;
+ const cur=state.settings.voiceName;
+ sel.innerHTML=voiceOptionsHTML();
+ const chosen=selectedVoice();if(chosen)sel.value=chosen.name;
+ const note=document.getElementById("voice-note");
+ if(note)note.textContent=chosen?("Using: "+chosen.name+" · "+voiceTone(chosen)+". Preview a few — your ears decide."):"No English voices reported yet. The device default will be used at Loopy's warmer pitch.";
+}
+window.__nknVoices=function(json){try{cachedVoices=(typeof json==="string"?JSON.parse(json||"[]"):json||[]).map(normalizeVoice).filter(v=>v.name&&(!v.lang||/^en/i.test(v.lang)));cachedVoices.sort((a,b)=>voiceScore(b)-voiceScore(a));}catch(e){}refreshVoicePicker();};
+if("speechSynthesis" in window){try{speechSynthesis.onvoiceschanged=()=>{cachedVoices=null;refreshVoicePicker();};}catch(e){}}
+function voiceSettingsHTML(){
+ const st=state.settings,mode=voiceMode();
+ return `<label class="q" for="voice-name">Loopy's voice</label>
+ <select class="field" id="voice-name">${voiceOptionsHTML()}</select>
+ <p class="small" id="voice-note">${selectedVoice()?("Using: "+esc(selectedVoice().name)+" · "+esc(voiceTone(selectedVoice()))+". Preview a few — your ears decide."):"No English voices reported yet. The device default will be used at Loopy's warmer pitch."}</p>
+ <div class="btn-row"><button class="btn btn-soft" data-v2="voice-preview">▶ Preview Loopy</button>
+ <button class="btn btn-ghost" data-v2="voice-reset">Reset to Loopy recommended</button></div>
+ <div class="sliderrow"><span>Pitch — lower is warmer</span><span id="voice-pitch-val">${Number(st.voicePitch).toFixed(2)}</span></div>
+ <input type="range" id="voice-pitch" min="0.6" max="1.3" step="0.01" value="${st.voicePitch}" aria-label="Loopy pitch">
+ <div class="sliderrow"><span>Speed</span><span id="voice-rate-val">${Number(st.voiceRate).toFixed(2)}</span></div>
+ <input type="range" id="voice-rate" min="0.65" max="1.25" step="0.01" value="${st.voiceRate}" aria-label="Loopy speed">
+ <label class="q" for="voice-mode">Voice replies</label>
+ <select class="field" id="voice-mode">
+  <option value="off" ${mode==="off"?"selected":""}>Off</option>
+  <option value="next" ${mode==="next"?"selected":""}>Next stitch only</option>
+  <option value="checkpoint" ${mode==="checkpoint"?"selected":""}>Next stitch + checkpoints</option>
+  <option value="chatty" ${mode==="chatty"?"selected":""}>Chatty Loopy</option>
+ </select>
+ <label class="check"><input type="checkbox" id="voice-feedback" ${st.voiceFeedback?"checked":""}><span><b>Soft chime + vibration</b> when a command is accepted or a row finishes.</span></label>`;
+}
+function voiceHTML(full){
  return `<section class="card voicecard">
- <h3 style="margin-top:0">🎤 Hands-free voice</h3>
- <p class="small">Tap start, allow the microphone, then say <b>“next”</b> after each stitch. Also: “undo”, “pause” / “park it”, “where am I”, “repeat”, “help”. Unrelated speech is ignored. No audio is recorded or saved by the app; recognition may use your device/browser speech service.</p>
- <div class="voicestate ${voiceListening?"listening":""}" id="voice-state">${voiceListening?"🔴 Listening… say “next”":"⚪ Not listening"}</div>
- <div style="height:10px"></div>
+ <h3 style="margin-top:0">🎤 Hands-free voice & Loopy's voice</h3>
+ <p class="small">Tap start, allow the microphone, then say <b>“next”</b> after each stitch. Also: “next four”, “knit” / “purl”, “undo”, “park it”, “where am I”, “help”. Unrelated speech is ignored and nothing moves. No audio is recorded or saved by the app; recognition may use your device/browser speech service.</p>
+ <div class="voicestate ${voiceListening?"listening":""}" id="voice-state">${voiceListening?"🔴 Listening… say “next”":esc(voiceStatusMsg||"⚪ Not listening")}</div>
+ ${lastHeard?`<div class="voiceheard" id="voice-heard"><b>I heard:</b> “${esc(lastHeard)}”${lastHeardMeta?`<br><span class="small">${esc(lastHeardMeta)}</span>`:""}</div>`:`<div class="voiceheard" id="voice-heard"><b>I heard:</b> <span class="small">nothing yet this session.</span></div>`}
  <button class="btn ${voiceListening?"btn-coral":"btn-primary"} giantbtn" data-v2="voice-toggle">${voiceListening?"Stop listening":"🎤 Start listening"}</button>
- ${state.stitch&&state.stitch.lastCommand?`<p class="small center">Last command heard: “${esc(state.stitch.lastCommand)}”</p>`:""}
- <label class="check"><input type="checkbox" id="voice-replies" ${on?"checked":""}><span><b>Voice replies</b> — Loopy reads the next stitch and row checkpoints aloud.</span></label>
+ ${full?voiceSettingsHTML():`<label class="q" for="voice-mode">Voice replies</label>
+ <select class="field" id="voice-mode">
+  <option value="off" ${voiceMode()==="off"?"selected":""}>Off</option>
+  <option value="next" ${voiceMode()==="next"?"selected":""}>Next stitch only</option>
+  <option value="checkpoint" ${voiceMode()==="checkpoint"?"selected":""}>Next stitch + checkpoints</option>
+  <option value="chatty" ${voiceMode()==="chatty"?"selected":""}>Chatty Loopy</option>
+ </select>
+ <div class="btn-row"><button class="btn btn-soft" data-v2="voice-preview">▶ Preview Loopy</button>
+ <button class="btn btn-ghost" data-v2="nav" data-id="setup">Change Loopy's voice</button></div>`}
  ${voiceSupported()?"":`<div class="look">Voice recognition is not available in this browser. In Chrome or the updated Android app it should work; big tap buttons still work everywhere.</div>`}
  </section>`;
 }
-function speak(text){
- if(!state.settings.voiceReplies)return;
+function updateVoiceHeard(meta){
+ const el=document.getElementById("voice-heard");
+ if(el)el.innerHTML=`<b>I heard:</b> “${esc(lastHeard)}”${meta?`<br><span class="small">${esc(meta)}</span>`:""}`;
+}
+function voiceFeedback(rowDone){
+ if(!state.settings.voiceFeedback)return;
+ try{if(navigator.vibrate)navigator.vibrate(rowDone?[40,60,40]:25);}catch(e){}
+ try{if(window.AndroidVoice&&window.AndroidVoice.vibrate)window.AndroidVoice.vibrate(rowDone?120:35);}catch(e){}
  try{
-  if(window.AndroidVoice&&window.AndroidVoice.speak){window.AndroidVoice.speak(text);return;}
-  if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=0.95;speechSynthesis.speak(u);}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=voiceFeedback._ctx||(voiceFeedback._ctx=new AC());
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=rowDone?880:660;o.type="sine";
+  g.gain.setValueAtTime(0.0001,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.08,ctx.currentTime+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+(rowDone?0.35:0.18));
+  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.4);
  }catch(e){}
 }
+function speak(text,kind){
+ kind=kind||"forced";const mode=voiceMode();
+ if(kind==="next"&&mode==="off")return false;
+ if(kind==="checkpoint"&&!(mode==="checkpoint"||mode==="chatty"))return false;
+ if(kind==="chatty"&&mode!=="chatty")return false;
+ const clean=String(text||"").trim();if(!clean)return false;
+ lastSpokenText=clean.toLowerCase();
+ const words=clean.split(/\s+/).length;
+ speakingUntil=Date.now()+Math.max(800,(words/(2.6*(state.settings.voiceRate||LOOPY_RATE)))*1000)+600;
+ try{
+  const v=selectedVoice();
+  if(window.AndroidVoice&&window.AndroidVoice.speak){
+   if(window.AndroidVoice.speak.length>=4)window.AndroidVoice.speak(clean,v?v.name:"",Number(state.settings.voicePitch),Number(state.settings.voiceRate));
+   else window.AndroidVoice.speak(clean);
+   return true;
+  }
+  if("speechSynthesis" in window){
+   speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(clean);
+   const raw=speechSynthesis.getVoices().find(x=>v&&x.name===v.name);
+   if(raw)u.voice=raw;
+   u.pitch=Number(state.settings.voicePitch);u.rate=Number(state.settings.voiceRate);
+   u.onend=u.onerror=()=>{speakingUntil=Date.now()+750;};
+   speechSynthesis.speak(u);return true;
+  }
+ }catch(e){}
+ return false;
+}
+window.__nknSpeechDone=function(){speakingUntil=Date.now()+750;};
+function previewLoopy(){speak("Hi, I'm Loopy. Knit one.","forced");toast("Previewing Loopy 🔊");}
+function speakAfterAdvance(count){
+ const s=ensureStitch(),lab=stitchLabel(s,s.index),mode=voiceMode();
+ if(s.checkpoint){
+  if(mode==="checkpoint"||mode==="chatty")speak("Row complete. Touch-count your loops. Stay at "+s.loops+".","checkpoint");
+  else if(mode==="next")speak(lab.text+".","next");
+  return;
+ }
+ if(mode==="chatty")speak((count>1?("Moved "+count+". "):"")+whereAmIText(),"chatty");
+ else if(mode!=="off")speak(lab.text+".","next");
+}
+const NUM_WORDS={one:1,two:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
 function parseVoiceCommand(raw){
- const t=" "+String(raw||"").toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim()+" ";
- if(/\b(where am i|repeat|what stitch|what row)\b/.test(t))return "where";
- if(/\b(park it|pause|stop listening|take a break)\b/.test(t))return "pause";
- if(/\b(undo|back|go back|oops)\b/.test(t))return "undo";
- if(/\b(row done|finish row|end of row)\b/.test(t))return "rowdone";
- if(/\b(help|commands|what can i say)\b/.test(t))return "help";
- if(/\b(next|done|got it|okay next|ok next)\b/.test(t))return "next";
+ let t=" "+String(raw||"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()+" ";
+ const numMatch=t.match(/\b(?:next|advance|move|go forward|skip)\s+(\d+|one|two|three|four|for|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/);
+ if(numMatch){let n=parseInt(numMatch[1],10);if(isNaN(n))n=NUM_WORDS[numMatch[1]]||1;return {cmd:"advance",count:Math.min(36,Math.max(1,n))};}
+ if(/\b(where am i|repeat|whats next|what is next|what stitch|what row|where are we)\b/.test(t))return {cmd:"where"};
+ if(/\b(park it|pause|stop listening|take a break|stop)\b/.test(t))return {cmd:"pause"};
+ if(/\b(undo|go back|back|oops|mistake|wrong one)\b/.test(t))return {cmd:"undo"};
+ if(/\b(row done|finish row|end of row|row complete)\b/.test(t))return {cmd:"rowdone"};
+ if(/\b(help|commands|what can i say)\b/.test(t))return {cmd:"help"};
+ if(/^\s*(knit|net|nit)( one| 1| two| 2)?\s*$/.test(t))return {cmd:"stitch",stitch:"knit"};
+ if(/^\s*(purl|pearl|purr|perl)( one| 1| two| 2)?\s*$/.test(t))return {cmd:"stitch",stitch:"purl"};
+ if(/\b(next stitch|next|done|got it|continue|keep going|okay next|ok next)\b/.test(t))return {cmd:"next",count:1};
+ if(/\b(yes|yeah|yep|do it|confirm)\b/.test(t))return {cmd:"confirm"};
+ if(/\b(no|cancel|never mind|nevermind)\b/.test(t))return {cmd:"cancel"};
  return null;
 }
-function handleVoiceText(raw){
- const cmd=parseVoiceCommand(raw);if(!cmd)return false;
- const now=Date.now();
- if(cmd===lastVoiceCmd&&now-lastVoiceAt<1200)return false;
- lastVoiceCmd=cmd;lastVoiceAt=now;
- const s=ensureStitch();s.lastCommand=String(raw).slice(0,80);
- if(cmd==="next"){stitchAdvance();render();speak(s.checkpoint?"Row complete. Touch-count your loops. Stay at "+s.loops+".":whereAmIText());}
- else if(cmd==="undo"){stitchUndo();render();speak("Undone. "+whereAmIText());}
- else if(cmd==="where"){save();render();const old=state.settings.voiceReplies;state.settings.voiceReplies=true;speak(whereAmIText());state.settings.voiceReplies=old;toast(whereAmIText());}
- else if(cmd==="help"){save();render();toast("Say: next, undo, pause, where am I, row done, help.");const old=state.settings.voiceReplies;state.settings.voiceReplies=true;speak("Say next, undo, pause, where am I, row done, or help.");state.settings.voiceReplies=old;}
- else if(cmd==="rowdone"){
-   const seq=stitchSequence(s);
-   if(s.index>=seq.length-3){while(s.index!==0||!s.checkpoint){const before=s.row;stitchAdvance();if(s.row!==before)break;}render();speak("Row complete. Touch-count your loops.");}
-   else{save();render();toast("Not near the row end yet — "+whereAmIText());speak("Not near the row end yet. "+whereAmIText());}
+function isLoopyEcho(raw){
+ const t=String(raw||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ if(!t||!lastSpokenText)return false;
+ const spoken=lastSpokenText.replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ return t===spoken||t.includes(spoken)||(t.split(" ").length>=3&&spoken.includes(t));
+}
+function advanceBy(n){
+ const s=ensureStitch();let crossed=false;
+ for(let i=0;i<n;i++){stitchAdvance();if(s.checkpoint)crossed=true;}
+ if(crossed&&!s.checkpoint)s.checkpoint=true;
+ render();voiceFeedback(s.checkpoint);speakAfterAdvance(n);
+}
+function handleVoiceText(raw,meta){
+ meta=meta||{};
+ const heard=String(raw||"").trim();if(!heard)return false;
+ const parsed=parseVoiceCommand(heard);
+ const bypass=parsed&&(parsed.cmd==="confirm"||parsed.cmd==="cancel"||parsed.cmd==="pause");
+ if(!bypass&&(Date.now()<speakingUntil||isLoopyEcho(heard))){
+  lastHeard=heard;lastHeardMeta="That was Loopy talking — ignored, nothing moved.";updateVoiceHeard(lastHeardMeta);return true;
  }
- else if(cmd==="pause"){stopVoice();s.parkedAt=Date.now();save();go(s.projectId?"projects":"home");toast("Parked 🔖 "+whereAmIText());}
+ lastHeard=heard;
+ const conf=(meta.confidence!==undefined&&meta.confidence!==null&&!isNaN(meta.confidence))?Math.round(meta.confidence*100)+"% sure":"";
+ if(!parsed){
+  lastHeardMeta=(conf?conf+" · ":"")+"Not a command — nothing moved. Try “next”.";
+  updateVoiceHeard(lastHeardMeta);return false;
+ }
+ const cmdKey=parsed.cmd+":"+(parsed.count||parsed.stitch||"");
+ const now=Date.now();
+ if(cmdKey===lastVoiceCmd&&now-lastVoiceAt<1200){
+  lastHeardMeta="Heard twice quickly — counted once.";updateVoiceHeard(lastHeardMeta);return true;
+ }
+ lastVoiceCmd=cmdKey;lastVoiceAt=now;voiceRestartAttempts=0;
+ const s=ensureStitch();s.lastCommand=heard.slice(0,80);
+ lastHeardMeta=(conf?conf+" · ":"")+"Command accepted.";
+ if(pendingAdvance&&parsed.cmd!=="confirm"&&parsed.cmd!=="cancel"){
+  lastHeardMeta="Waiting: say “yes” to move "+pendingAdvance+", or “cancel”.";
+  save();render();toast(lastHeardMeta);return true;
+ }
+ if(parsed.cmd==="confirm"){
+  if(!pendingAdvance){lastHeardMeta="Nothing waiting to confirm.";save();render();return true;}
+  const n=pendingAdvance;pendingAdvance=0;advanceBy(n);return true;
+ }
+ if(parsed.cmd==="cancel"){
+  pendingAdvance=0;lastHeardMeta="Cancelled — nothing moved.";save();render();toast("Cancelled — nothing moved.");return true;
+ }
+ if(parsed.cmd==="next"){advanceBy(1);}
+ else if(parsed.cmd==="advance"){
+  if(parsed.count>8){pendingAdvance=parsed.count;lastHeardMeta="Move "+parsed.count+" stitches? Say “yes” or “cancel”.";save();render();toast(lastHeardMeta);speak("Move "+parsed.count+"? Say yes, or cancel.","forced");}
+  else advanceBy(parsed.count);
+ }
+ else if(parsed.cmd==="stitch"){
+  const seq=stitchSequence(s),expected=seq[s.index];
+  if(parsed.stitch===expected){advanceBy(1);}
+  else{
+   const lab=stitchLabel(s,s.index);
+   lastHeardMeta="You said "+parsed.stitch+", but next is "+lab.text+" — nothing moved.";
+   save();render();toast("⚠️ "+lastHeardMeta);
+   if(voiceMode()!=="off")speak("Careful. Next is "+lab.text+".","forced");
+  }
+ }
+ else if(parsed.cmd==="undo"){stitchUndo();render();voiceFeedback(false);if(voiceMode()!=="off")speak("Undone. "+stitchLabel(s,s.index).text+".","forced");}
+ else if(parsed.cmd==="where"){save();render();speak(whereAmIText(),"forced");toast(whereAmIText());}
+ else if(parsed.cmd==="help"){save();render();toast("Say: next, next four, knit, purl, undo, park it, where am I, help.");speak("Say next. Next four. Knit. Purl. Undo. Park it. Where am I. Or help.","forced");}
+ else if(parsed.cmd==="rowdone"){
+  const seq=stitchSequence(s);
+  if(s.index>=seq.length-3){let guard=0;while(guard++<seq.length+2){const before=s.row;stitchAdvance();if(s.row!==before)break;}render();voiceFeedback(true);speakAfterAdvance(1);}
+  else{save();render();toast("Not near the row end yet — "+whereAmIText());speak("Not near the row end yet. "+whereAmIText(),"forced");}
+ }
+ else if(parsed.cmd==="pause"){stopVoice();s.parkedAt=Date.now();save();go(s.projectId?"projects":"home");toast("Parked 🔖 "+whereAmIText());}
  return true;
 }
 window.__nknVoiceResult=function(text){handleVoiceText(text);};
+window.__nknVoiceResults=function(json){
+ let arr=[];try{arr=typeof json==="string"?JSON.parse(json||"[]"):json||[];}catch(e){}
+ for(const item of arr){if(handleVoiceText(item.text||item.transcript||"",{confidence:item.confidence}))return;}
+};
+window.__nknVoicePartial=function(text){
+ if(!text||Date.now()<speakingUntil)return;
+ lastHeard=String(text);lastHeardMeta="Listening…";updateVoiceHeard(lastHeardMeta);
+};
 window.__nknVoiceState=function(listening,msg){
- voiceListening=!!listening;
+ voiceListening=!!listening;voiceStatusMsg=msg||"";
  const el=document.getElementById("voice-state");
  if(el){el.textContent=voiceListening?"🔴 Listening… say “next”":(msg||"⚪ Not listening");el.classList.toggle("listening",voiceListening);}
  if(state.view==="stitch"&&!voiceListening)render();
 };
-function startVoice(){
- if(window.AndroidVoice&&window.AndroidVoice.start){voiceListening=true;render();window.AndroidVoice.start();return;}
+function scheduleVoiceRestart(){
+ if(!voiceListening)return;
+ clearTimeout(voiceRestartTimer);
+ const delay=Math.min(8000,500*Math.pow(2,voiceRestartAttempts++));
+ voiceStatusMsg="🔴 Listening… (restarting)";
+ voiceRestartTimer=setTimeout(()=>{if(voiceListening)startVoice(true);},delay);
+}
+function startVoice(isRestart){
+ if(window.AndroidVoice&&window.AndroidVoice.start){
+  voiceListening=true;if(!isRestart)render();window.AndroidVoice.start();return;
+ }
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){toast("Voice recognition is not available in this browser.");return;}
- voiceRec=new SR();voiceRec.lang="en-US";voiceRec.continuous=true;voiceRec.interimResults=false;voiceRec.maxAlternatives=3;
- voiceRec.onresult=e=>{
-   for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;
-     for(let a=0;a<e.results[i].length;a++){if(handleVoiceText(e.results[i][a].transcript))break;}}
- };
- voiceRec.onerror=e=>{
-   if(e.error==="not-allowed"||e.error==="service-not-allowed"){voiceListening=false;render();toast("Microphone permission was blocked. Allow mic access, then tap Start listening again.");}
- };
- voiceRec.onend=()=>{if(voiceListening){try{voiceRec.start();}catch(e){voiceListening=false;render();}}};
- voiceListening=true;render();
- try{voiceRec.start();}catch(e){voiceListening=false;render();toast("Voice could not start. Tap Start listening again.");}
+ if(!voiceRec){
+  voiceRec=new SR();voiceRec.lang="en-US";voiceRec.continuous=true;voiceRec.interimResults=true;voiceRec.maxAlternatives=3;
+  voiceRec.onresult=e=>{
+   voiceRestartAttempts=0;
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    if(!e.results[i].isFinal){window.__nknVoicePartial(e.results[i][0].transcript);continue;}
+    let handled=false;
+    for(let a=0;a<e.results[i].length;a++){
+     if(handleVoiceText(e.results[i][a].transcript,{confidence:e.results[i][a].confidence})){handled=true;break;}
+    }
+    if(!handled&&e.results[i][0]){lastHeard=e.results[i][0].transcript;updateVoiceHeard(lastHeardMeta);}
+   }
+  };
+  voiceRec.onerror=e=>{
+   if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+    voiceListening=false;voiceStatusMsg="⚪ Microphone blocked — allow mic access, then tap Start again.";render();
+    toast("Microphone permission was blocked. Allow mic access, then tap Start listening again.");
+   }else if(voiceListening&&(e.error==="no-speech"||e.error==="network"||e.error==="audio-capture"||e.error==="aborted")){
+    lastHeardMeta="I didn't catch that — still listening. Try “next” again.";updateVoiceHeard(lastHeardMeta);
+   }
+  };
+  voiceRec.onend=()=>{if(voiceListening)scheduleVoiceRestart();};
+ }
+ voiceListening=true;if(!isRestart)render();
+ try{voiceRec.start();}catch(e){scheduleVoiceRestart();}
 }
 function stopVoice(){
- voiceListening=false;
+ voiceListening=false;pendingAdvance=0;clearTimeout(voiceRestartTimer);
  try{if(window.AndroidVoice&&window.AndroidVoice.stop)window.AndroidVoice.stop();}catch(e){}
  try{if(voiceRec)voiceRec.stop();}catch(e){}
 }
@@ -1005,7 +1235,7 @@ document.addEventListener("click",e=>{
    }
  }
  else if(act==="stitch-open"){const p=realProject(id);if(p)startStitchForProject(p);}
- else if(act==="stitch-done"){stitchAdvance();render();speak(ensureStitch().checkpoint?"Row complete. Touch-count your loops.":whereAmIText());}
+ else if(act==="stitch-done"){stitchAdvance();render();speakAfterAdvance(1);voiceFeedback(ensureStitch().checkpoint);}
  else if(act==="stitch-undo"){stitchUndo();render();}
  else if(act==="checkpoint-ok"){ensureStitch().checkpoint=false;save();render();toast("Count matches ✓ Next row, same rhythm.");}
  else if(act==="stitch-park"){stopVoice();const s=ensureStitch();s.parkedAt=Date.now();save();go(s.projectId?"projects":"home");toast("Parked 🔖 "+whereAmIText());}
@@ -1023,6 +1253,13 @@ document.addEventListener("click",e=>{
    save();go("stitch");
  }
  else if(act==="howto-open"){state.howtoId=id;save();render();window.scrollTo(0,document.body.scrollHeight);}
+ else if(act==="voice-preview"){previewLoopy();}
+ else if(act==="voice-reset"){
+   const rec=recommendedVoice();
+   if(rec)state.settings.voiceName=rec.name;
+   state.settings.voicePitch=LOOPY_PITCH;state.settings.voiceRate=LOOPY_RATE;save();render();previewLoopy();
+   toast("Loopy recommended voice set 🧶");
+ }
  else if(act==="voice-toggle"){if(voiceListening){stopVoice();render();}else startVoice();}
  else if(act==="backup-export"){
    const text=JSON.stringify(backupPayload(),null,2);
@@ -1066,8 +1303,17 @@ document.addEventListener("click",e=>{
  }
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="voice-replies"){state.settings.voiceReplies=e.target.checked;save();
-   if(e.target.checked){const old=true;speak(whereAmIText());}toast(e.target.checked?"Voice replies on 🔊":"Voice replies off.");}
+ if(e.target.id==="voice-mode"){setVoiceMode(e.target.value);toast(e.target.value==="off"?"Voice replies off.":"Voice replies: "+e.target.options[e.target.selectedIndex].text+" 🔊");
+   if(e.target.value!=="off")previewLoopy();}
+ else if(e.target.id==="voice-name"){state.settings.voiceName=e.target.value;save();refreshVoicePicker();previewLoopy();}
+ else if(e.target.id==="voice-feedback"){state.settings.voiceFeedback=e.target.checked;save();if(e.target.checked)voiceFeedback(false);}
+ else if(e.target.id==="voice-pitch"||e.target.id==="voice-rate"){previewLoopy();}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="voice-pitch"){state.settings.voicePitch=parseFloat(e.target.value);save();
+   const el=document.getElementById("voice-pitch-val");if(el)el.textContent=Number(state.settings.voicePitch).toFixed(2);}
+ else if(e.target.id==="voice-rate"){state.settings.voiceRate=parseFloat(e.target.value);save();
+   const el=document.getElementById("voice-rate-val");if(el)el.textContent=Number(state.settings.voiceRate).toFixed(2);}
 });
 
 /* ---------- actions ---------- */

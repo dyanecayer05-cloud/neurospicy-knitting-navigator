@@ -11,6 +11,17 @@ more than knitting help.
 
 ## What it does
 
+- **Adaptive Loopy (v0.3.0)** — home asks "What are we making?" and shows
+  one exact next step for the current project. A one-question-at-a-time
+  wizard takes project type, recipient size, yarn weight, needle, strands,
+  stitch pattern, fit, handedness, yarn amount, and closure, then Loopy
+  calculates tail length, cast-on/body loops, relaxed + stretched width,
+  shaping rows, target/finished length, estimated rows, and yarn for one
+  and for the pair/set. Checkpoints recalculate from real rows/height/loops
+  and warn about fit before toe/bind-off/seam. Rescue gives an exact fix
+  from expected vs actual count and stage. Old projects, settings, voice
+  preferences, and backups migrate forward.
+
 - **Brain setup** — handedness (steps worded for your hands), detail level,
   text size, calm or playful encouragement. Defaults work immediately.
 - **Project picker** — Slipper Socks, Mug Cozy, Simple Hat, each with
@@ -65,4 +76,4 @@ python3 -m http.server 8766 --directory .
 # open http://localhost:8766/
 ```
 
-Version: v0.2.2
+Version: v0.3.0

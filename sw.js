@@ -1,7 +1,7 @@
-// Where Was I? Neurospicy Knitting Navigator — service worker v0.3.0
+// Where Was I? Neurospicy Knitting Navigator — service worker v0.4.0
 // Network-first for the app itself so updates land on next open;
 // cache is only an offline fallback.
-const CACHE = "nkn-v0.3.0";
+const CACHE = "nkn-v0.4.0";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./assets/loopy.svg", "./assets/loopy-welcome.svg", "./assets/loopy-thinking.svg",

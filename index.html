@@ -150,16 +150,46 @@ details.secondary summary{font-weight:900;font-size:1.05rem;cursor:pointer;paddi
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
 }
+
+.room-badge{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#fef3c7,#ccfbf1);box-shadow:0 4px 14px rgba(11,85,99,.18)}
+.yarnroom{border-radius:30px;overflow:hidden;border:2px solid rgba(66,32,6,.18);background:linear-gradient(180deg,#bae6fd 0 34%,#fef3c7 34% 74%,#d6a35c 74%);color:#422006;box-shadow:0 14px 36px rgba(0,0,0,.16);margin:10px 0}
+.yr-window{margin:18px 18px 6px;height:138px;border:10px solid #fff;border-radius:18px;background:linear-gradient(180deg,#7dd3fc,#e0f2fe);position:relative;overflow:hidden}
+.yr-sun{position:absolute;right:22px;top:16px;width:46px;height:46px;border-radius:50%;background:#fde047}
+.yr-hill{position:absolute;bottom:-38px;left:-24px;width:190px;height:96px;border-radius:50%;background:#86efac}
+.yr-hill2{left:130px;background:#4ade80}
+.yr-card{margin:12px 18px 18px;background:rgba(255,255,255,.88);border-radius:26px;padding:18px}
+.yr-card h2{margin:2px 0 4px;font-size:1.45rem}
+.yr-path{display:flex;align-items:center;justify-content:space-between;margin:16px 2px}
+.yr-dot{width:38px;height:38px;border-radius:50%;background:#fff;border:4px solid #d6d3d1;display:grid;place-items:center;font-weight:900;flex:none}
+.yr-dot.done{background:#14b8a6;color:#fff;border-color:#0f766e}
+.yr-dot.now{background:#f97316;color:#fff;border-color:#fff;transform:scale(1.22);box-shadow:0 0 0 6px rgba(249,115,22,.25)}
+.yr-line{height:6px;flex:1;background:#d6d3d1;border-radius:99px}.yr-line.done{background:#14b8a6}
+.yr-grow{height:20px;background:#e7e5e4;border-radius:99px;overflow:hidden}
+.yr-grow i{display:block;height:100%;background:repeating-linear-gradient(90deg,#14b8a6 0 16px,#a855f7 16px 32px,#ec4899 32px 48px,#facc15 48px 64px);transition:width .4s ease}
+.yr-floor{text-align:center;font-size:38px;padding:0 0 12px}
+.chatwrap{background:linear-gradient(180deg,#2b2118,#17120e);color:#fff7ed;border-radius:30px;padding:18px 14px;margin:12px 0;box-shadow:0 14px 36px rgba(0,0,0,.2)}
+.chatmsg{max-width:90%;padding:13px 15px;border-radius:22px;margin:9px 4px;line-height:1.45;font-size:1rem;white-space:pre-line}
+.chatmsg.them{background:#3f3125;border-bottom-left-radius:6px}
+.chatmsg.me{background:#0f766e;margin-left:auto;border-bottom-right-radius:6px;color:#fff}
+.chatmsg img{max-width:100%;border-radius:16px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 2px}
+.chipbtn{border:0;border-radius:999px;padding:12px 15px;font:inherit;font-weight:800;background:#fff7ed;color:#431407;cursor:pointer;min-height:50px}
+.chatbar{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
+.chatbar textarea{flex:1;min-height:56px;border-radius:20px}
+.chatbar .btn{width:auto;flex:none;padding:16px 18px}
+.bigdone{min-height:104px;font-size:1.5rem;border-radius:26px}
+.stripebox{background:rgba(255,255,255,.88);border-radius:22px;padding:16px;margin:14px 0;color:#422006}
+@media(max-width:430px){.chatbar textarea{font-size:1rem}.yr-window{height:112px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <nav class="bottom" aria-label="Main">
   <div class="inner">
-    <button id="nav-home" data-nav="home">🧭<br>Home</button>
-    <button id="nav-wizard" data-nav="wizard">✨<br>Make</button>
+    <button id="nav-home" data-nav="home">🪴<br>Yarn Room</button>
+    <button id="nav-wizard" data-nav="chat">💬<br>Talk</button>
     <button id="nav-projects" data-nav="projects">🧶<br>Projects</button>
-    <button id="nav-rescue" data-nav="rescue">🛟<br>Oops Rescue</button>
+    <button id="nav-rescue" data-nav="chat">🛟<br>Help</button>
     <button id="nav-setup" data-nav="setup">🧠<br>My Brain</button>
   </div>
 </nav>
@@ -167,7 +197,7 @@ details.secondary summary{font-weight:900;font-size:1.05rem;cursor:pointer;paddi
 
 <script>
 "use strict";
-const VERSION = "v0.3.0";
+const VERSION = "v0.4.0";
 const STORE_KEY = "neurospicy-knitting-navigator-v1";
 
 /* ---------- content ---------- */
@@ -264,7 +294,7 @@ const CHEERS = {
 let state = load();
 function defaults(){return {settings:{hand:"left",detail:"tiny",text:"normal",tone:"playful",setupDone:false,voiceReplies:false,voiceMode:"off",voiceName:"",voicePitch:0.85,voiceRate:0.92,voiceFeedback:true},
   progress:{}, active:null, view:"home", rescueId:null, cheer:0,
-  realProjects:[], stitch:null, howtoId:null, projectDrafts:{}, adaptive:{draft:null,wizardStep:0,plans:[],activePlanId:null,checkpoint:null,rescue:{expected:"",actual:"",stage:"body",note:""}}};}
+  realProjects:[], stitch:null, howtoId:null, projectDrafts:{}, adaptive:{draft:null,wizardStep:0,plans:[],activePlanId:null,checkpoint:null,rescue:{expected:"",actual:"",stage:"body",note:""}},chat:{messages:[],draft:"",photo:"",seededV4:false}};}
 function migrateState(raw){
   const d=defaults(); const s=(raw&&typeof raw==="object")?raw:{};
   const hadVoiceMode=s.settings&&["off","next","checkpoint","chatty"].includes(s.settings.voiceMode);
@@ -283,7 +313,10 @@ function migrateState(raw){
   s.adaptive=(s.adaptive&&typeof s.adaptive==="object"&&!Array.isArray(s.adaptive))?s.adaptive:d.adaptive;
   if(!Array.isArray(s.adaptive.plans))s.adaptive.plans=[];
   if(!s.adaptive.rescue)s.adaptive.rescue={expected:"",actual:"",stage:"body",note:""};
-  if(!["home","old-home","wizard","plan","adaptive-player","checkpoint","setup","player","counters","rescue","finish","projects","project-edit","stitch","howtos"].includes(s.view))s.view="home";
+  if(!["home","old-home","chat","wizard","plan","adaptive-player","checkpoint","setup","player","counters","rescue","finish","projects","project-edit","stitch","howtos"].includes(s.view))s.view="home";
+  s.chat=(s.chat&&typeof s.chat==="object"&&!Array.isArray(s.chat))?s.chat:d.chat;
+  if(!Array.isArray(s.chat.messages))s.chat.messages=[];
+  s.chat.draft=String(s.chat.draft||""); s.chat.photo=String(s.chat.photo||"");
   if(s.view==="project-edit"&&!Object.keys(s.projectDrafts).length)s.view="projects";
   return s;
 }
@@ -315,9 +348,9 @@ function fmtWhen(ts){ if(!ts) return "";
 const app=document.getElementById("app");
 function headerHTML(){
   return `<header class="top">
-    <img src="assets/loopy.svg" alt="Loopy the yarn-ball navigator">
+    <div class="room-badge" aria-hidden="true">🧶</div>
     <div><h1>Where Was I?<br>Neurospicy Knitting Navigator</h1>
-    <p>Find your place. Remember your count. Next tiny step.</p></div>
+    <p>Sit with me. I kept your place.</p></div>
     <span class="version">${VERSION}</span></header>`;
 }
 function setNav(){
@@ -337,13 +370,14 @@ function render(){
   if(state.view==="project-edit") return renderProjectEdit();
   if(state.view==="stitch") return renderStitch();
   if(state.view==="howtos") return renderHowtos();
-  if(state.view==="wizard") return renderWizard();
+  if(state.view==="chat") return renderChatV4();
+  if(state.view==="wizard") return renderChatV4();
   if(state.view==="plan") return renderPlan();
-  if(state.view==="adaptive-player") return renderAdaptivePlayer();
+  if(state.view==="adaptive-player") return renderPlayerV4();
   if(state.view==="checkpoint") return renderCheckpoint();
-  if(state.view==="rescue") return renderRescueV3();
+  if(state.view==="rescue") return renderChatV4();
   if(state.view==="old-home") return renderHome();
-  return renderHomeV3();
+  return renderHomeV4();
 }
 function go(view){
   if(projectFormActive&&view!=="project-edit")autosaveProjectDraft();
@@ -1746,7 +1780,266 @@ document.addEventListener("click",e=>{
  }
  else if(act==="rescue-calc"){captureRescueForm();render();}
 });
-window.NKN={calcPlan:calcPlan,checkpointCalc:checkpointCalc,rescueCalc:rescueCalc,tailFor:tailFor,decreaseSequence:decreaseSequence,adaptiveDefaults:adaptiveDefaults};
+
+/* ---------- v0.4 A+B: Sit With Me chat + Yarn Room ---------- */
+function chatState(){if(!state.chat||typeof state.chat!=="object")state.chat={messages:[],draft:"",photo:"",seededV4:false};
+ if(!Array.isArray(state.chat.messages))state.chat.messages=[];return state.chat;}
+function ensureExampleV4(){
+ const a=adaptiveState(),ch=chatState();
+ if(!a.plans.length&&!ch.seededV4){
+  const spec=Object.assign(adaptiveDefaults("sock"),{who:"Steve's mom",sizeValue:8,sizeLabel:"Women's shoe size 8",
+   yarnWeight:"worsted",needleMm:5,strands:1,stitch:"rib",fit:"regular",hand:state.settings.hand||"left",closure:true});
+  const plan=saveAdaptivePlan(spec,{stage:"body",row:20,loops:36,shapingIndex:0,history:[],height:4});
+  plan.note="Teal variegated worsted, repaired fragile 5 mm bamboo circular — knit gently. Current restart: 20 rows, about 4 in, 36 loops. One button per sock.";
+  ch.seededV4=true;save();
+ }
+}
+function planProgressPct(plan){
+ const c=plan.calc,pr=plan.progress||{};
+ if(pr.stage==="done")return 100;
+ const h=parseFloat(pr.height);
+ if(!isNaN(h)&&c.bodyLength)return Math.min(96,Math.max(3,Math.round(h/c.bodyLength*100)));
+ return Math.min(96,Math.max(3,Math.round((pr.row||0)/Math.max(1,c.totalRows)*100)));
+}
+function yarnRoomHTML(plan,compact){
+ if(!plan)return "";
+ const c=plan.calc,pr=plan.progress||{},pct=planProgressPct(plan);
+ const stageIdx=pr.stage==="cast"?0:pr.stage==="body"?1:pr.stage==="shaping"?2:3;
+ const dots=["🧶","🧦","👣","🎁"].map((e,i)=>`<div class="yr-dot ${i<stageIdx?"done":i===stageIdx?"now":""}">${i<stageIdx?"✓":e}</div>`).join('<div class="yr-line '+(stageIdx>0?"done":"")+'"></div>');
+ return `<section class="yarnroom" aria-label="Yarn Room">
+  <div class="yr-window"><div class="yr-sun"></div><div class="yr-hill"></div><div class="yr-hill yr-hill2"></div></div>
+  <div class="yr-card"><div class="kicker">Your Yarn Room</div>
+  <h2>${esc(planTitle(plan))}</h2>
+  <div class="yr-path">${dots}</div>
+  <div class="yr-grow" aria-label="Progress ${pct}%"><i style="width:${pct}%"></i></div>
+  <p><b>Row ${pr.row||0}</b> · <b>${pr.loops||c.castLoops} loops</b>${pr.height?" · about <b>"+pr.height+" in</b>":""} · growing toward <b>${fmtIn(c.bodyLength)} in</b></p>
+  ${compact?"":`<p class="small" style="color:#57534e">Your ${ADAPT_TYPES[c.spec.type].label.toLowerCase()} grows a stripe every row. Numbers stay in the background until you ask.</p>`}
+  </div><div class="yr-floor">🪴 🧺 🛋️</div></section>`;
+}
+function chatBubbleHTML(){
+ const plan=activeAdaptivePlan();
+ if(!plan)return `<div class="chatmsg them">Hey. 💛 Tell me what you're making in one sentence — like “socks for Steve's mom size 8 teal yarn 5mm” — and I'll do the math.</div>`;
+ const pr=plan.progress||{};
+ return `<div class="chatmsg them">Hey. I kept your place. 💛\n<b>${esc(planTitle(plan))} · row ${pr.row||0} · ${pr.loops||plan.calc.castLoops} loops${pr.height?" · about "+pr.height+" inches":""}.</b>\nKeep going, or show me what you've got?</div>`;
+}
+function chipsHTML(){
+ return `<div class="chips">
+ <button class="chipbtn" data-v4="keep">▶ Keep knitting</button>
+ <button class="chipbtn" data-v4="photo-chip">📷 Show photo</button>
+ <button class="chipbtn" data-v4="talk">🎙 Talk</button>
+ <button class="chipbtn" data-v4="wrong">😖 Something's wrong</button>
+ <button class="chipbtn" data-v4="new">✨ New project</button></div>`;
+}
+function chatBarHTML(){
+ const ch=chatState();
+ return `<div class="chatbar">
+  <textarea id="chat-input" rows="2" placeholder="Tell me, talk, or send a photo…">${esc(ch.draft||"")}</textarea>
+  <button class="btn btn-coral" data-v4="send">Send</button></div>
+  <input id="chat-photo" type="file" accept="image/*" class="hidden">
+  <p class="small" style="color:#d6c7b8">Try: “socks for Steve's mom size 8 teal yarn 5mm” · “14 loops?? it was 12” · “20 rows 4 inches 36 loops”</p>`;
+}
+function renderHomeV4(){
+ ensureExampleV4();
+ const plan=activeAdaptivePlan(),oldCount=(state.realProjects||[]).length;
+ app.innerHTML=headerHTML()+yarnRoomHTML(plan)+`
+ <section class="chatwrap">${chatBubbleHTML()}${chipsHTML()}
+ <button class="btn btn-coral giantbtn" data-v4="keep">▶ Keep knitting${plan?" — row "+(((plan.progress||{}).row||0)+1):""}</button>
+ ${chatBarHTML()}</section>
+ <details class="card secondary"><summary>More tools & saved work</summary>
+  <p class="small">How-tos, backup, settings, voice and your old projects live here — nothing was wiped. ${VERSION}</p>
+  <div class="btn-row"><button class="btn btn-soft" data-v3="nav" data-id="projects">🧶 My Projects (${oldCount})</button>
+  <button class="btn btn-soft" data-v3="nav" data-id="howtos">👀 How-tos</button></div>
+  <div style="height:8px"></div><div class="btn-row">
+  <button class="btn btn-soft" data-v3="nav" data-id="setup">🧠 My Brain & voice</button>
+  <button class="btn btn-soft" data-v4="check-updates">↻ Check for updates</button></div>
+  <div style="height:8px"></div><button class="btn btn-soft" data-v3="old-home">Starter projects</button>
+ </details>`;
+ bind();bindChatV4();
+}
+function renderChatV4(){
+ ensureExampleV4();
+ const ch=chatState();
+ const msgs=ch.messages.slice(-30).map(m=>`<div class="chatmsg ${m.from==="me"?"me":"them"}">${m.photo?`<img src="${m.photo}" alt="Your knitting photo">`:""}${esc(m.text||"")}</div>`).join("");
+ app.innerHTML=headerHTML()+`
+ <section class="chatwrap"><div class="kicker" style="color:#facc15">Sit With Me</div>
+ ${chatBubbleHTML()}${msgs}${chipsHTML()}${chatBarHTML()}
+ <div id="chat-voice">${voiceHTML()}</div></section>
+ <button class="btn btn-soft" data-v4="home">🪴 Back to Yarn Room</button>`;
+ bind();bindChatV4();
+ const inp=document.getElementById("chat-input");if(inp&&ch.draft)inp.focus();
+}
+function renderPlayerV4(){
+ const plan=activeAdaptivePlan();if(!plan){go("home");return;}
+ const c=plan.calc,pr=plan.progress||{stage:"cast",row:0,loops:c.castLoops};
+ const nextRow=(pr.row||0)+1;
+ app.innerHTML=headerHTML()+yarnRoomHTML(plan,true)+`
+ <section class="card stepcard"><div class="kicker">${esc(planTitle(plan))} · ${esc(pr.stage)} · Row ${pr.row||0} of about ${c.totalRows}</div>
+ <h2>${esc(nextStepText(plan))}</h2>
+ <div class="countline"><div><span>End with</span><b>${pr.stage==="body"&&c.spec.type==="sock"&&pr.row<5?c.castLoops:(pr.loops||c.bodyLoops)} loops</b></div>
+ <div><span>Target</span><b>${fmtIn(c.bodyLength)} in</b></div>
+ <div><span>Finished relaxed</span><b>${fmtIn(c.finishedLength)} in</b></div></div>
+ <p class="body">${esc(HAND_TEXT[c.spec.hand]||HAND_TEXT[state.settings.hand])} Yarn moves <b>between</b> needle tips, never over. No safety-pin markers.</p>
+ <button class="btn btn-coral bigdone" data-v3="player-done">✓ Done — row ${nextRow+1}</button>
+ <div style="height:8px"></div><div class="btn-row">
+ <button class="btn btn-soft" data-v3="player-undo">↩ Undo</button>
+ <button class="btn btn-ghost" data-v3="player-park">🔖 Park it</button></div>
+ <div style="height:8px"></div><div class="btn-row">
+ <button class="btn btn-soft" data-v4="wrong">😖 Something's wrong</button>
+ <button class="btn btn-soft" data-v3="player-stitch">🎙 Stitch + voice</button></div>
+ </section>${voiceHTML()}`;
+ bind();
+}
+function parseBrainDump(raw){
+ const t=" "+String(raw||"").toLowerCase().replace(/['’]/g,"")+" ";
+ let type=null;
+ if(/\b(sock|socks|slipper|slippers)\b/.test(t))type="sock";
+ else if(/\b(hat|beanie|cap)\b/.test(t))type="hat";
+ else if(/\b(mug cozy|cozy|cosy|cup cozy)\b/.test(t))type="cozy";
+ else if(/\b(scarf|blanket|rectangle|shawl)\b/.test(t))type="scarf";
+ if(!type)return null;
+ const spec=adaptiveDefaults(type);
+ const sizeM=t.match(/\bsize\s*(\d+(?:\.\d+)?)/);
+ const inchM=t.match(/(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")\b/);
+ if(sizeM)spec.sizeValue=parseFloat(sizeM[1]);
+ else if(inchM&&(type==="hat"||type==="cozy"||type==="scarf"))spec.sizeValue=parseFloat(inchM[1]);
+ const needleM=t.match(/(\d+(?:\.\d+)?)\s*mm\b/);
+ if(needleM)spec.needleMm=parseFloat(needleM[1]);
+ if(/\b(fingering|sock yarn)\b/.test(t))spec.yarnWeight="fingering";
+ else if(/\bdk\b/.test(t))spec.yarnWeight="dk";
+ else if(/\b(super bulky|chunky)\b/.test(t))spec.yarnWeight="superbulky";
+ else if(/\bbulky\b/.test(t))spec.yarnWeight="bulky";
+ else if(/\bworsted\b/.test(t))spec.yarnWeight="worsted";
+ const strandM=t.match(/\b(\d+)\s*strands?\b/)||t.match(/\b(double|triple)\b/);
+ if(strandM)spec.strands=strandM[1]==="double"?2:strandM[1]==="triple"?3:parseInt(strandM[1],10);
+ if(/\b(garter|all knit)\b/.test(t))spec.stitch="garter";
+ else if(/\bstockinette\b/.test(t))spec.stitch="stockinette";
+ else if(/\brib/.test(t))spec.stitch="rib";
+ if(/\bsnug\b/.test(t))spec.fit="snug";
+ else if(/\b(slouchy|loose|roomy)\b/.test(t))spec.fit="slouchy";
+ if(/\bright[- ]hand/.test(t))spec.hand="right";
+ else if(/\bleft[- ]hand/.test(t))spec.hand="left";
+ const yardsM=t.match(/(\d+(?:\.\d+)?)\s*(?:yd|yards?)\b/);
+ const gramsM=t.match(/(\d+(?:\.\d+)?)\s*(?:g|grams?)\b/);
+ const ballsM=t.match(/(\d+(?:\.\d+)?)\s*balls?\b/);
+ if(yardsM){spec.yarnAmount=yardsM[1];spec.yarnUnit="yards";}
+ else if(gramsM){spec.yarnAmount=gramsM[1];spec.yarnUnit="grams";}
+ else if(ballsM){spec.yarnAmount=ballsM[1];spec.yarnUnit="balls";}
+ const whoM=String(raw||"").match(/\bfor\s+([A-Za-z][A-Za-z'’]*(?:\s+[A-Za-z][A-Za-z'’]*)?)/i);
+ if(whoM&&!/^(size|me|a|the)$/i.test(whoM[1].trim()))spec.who=whoM[1].trim().replace(/\s+(size|teal|pink|blue|red|green|purple|worsted|bulky).*$/i,"");
+ const colors=["teal","pink","purple","blue","red","green","yellow","orange","burgundy","brown","navy","grey","gray","cream","black","white"];
+ const color=colors.find(c=>t.includes(" "+c+" ")||t.includes(" "+c+" yarn"));
+ spec.sizeLabel=type==="sock"?("Women's shoe size "+spec.sizeValue):type==="hat"?("Head about "+spec.sizeValue+" in around"):type==="cozy"?("Mug about "+spec.sizeValue+" in around"):(spec.sizeValue+" in wide");
+ return {spec:spec,color:color||"",assumed:!sizeM&&!inchM};
+}
+function planChatText(calc,parsed){
+ const s=calc.spec;
+ let txt="Got it. I did the math"+(parsed&&parsed.color?" for the "+parsed.color+" yarn":"")+":\n";
+ txt+="• Tail: "+calc.tailInches+" inches\n• Cast on: "+calc.castLoops+" loops\n• Body: "+calc.bodyLoops+" loops\n";
+ txt+="• "+(s.type==="sock"?"Rib until":"Body length")+": "+fmtIn(calc.bodyLength)+" inches relaxed\n";
+ txt+="• Finished: about "+fmtIn(calc.finishedLength)+" inches relaxed\n";
+ txt+="• Row rhythm: "+calc.sequence+(s.stitch==="rib"?" ×"+calc.repeats:"")+"\n";
+ if(calc.shaping.length)txt+="• Shaping: "+calc.shaping.map(x=>x.from+"→"+x.to).join(", ")+"\n";
+ txt+="• Yarn: about "+calc.yardsOne+" yd one"+(calc.setCount>1?", "+calc.yardsSet+" yd for the pair":"")+"\n";
+ if(calc.yarnShort)txt+="⚠️ Yarn may run short — plan a contrast cuff/toe on BOTH pieces now so they match.\n";
+ txt+="Defaults I used: "+YARN_GAUGE[s.yarnWeight].label+", "+s.needleMm+" mm, "+s.strands+" strand(s), "+STITCH_INFO[s.stitch].label+", "+s.fit+" fit, "+s.hand+"-handed. Just tell me if any of that is wrong and I'll recalculate.";
+ if(parsed&&parsed.assumed)txt+="\nOne question: what size is it for? I used "+s.sizeLabel+" for now.";
+ return txt;
+}
+function pushChat(from,text,photo){
+ const ch=chatState();ch.messages.push({from:from,text:text||"",photo:photo||"",at:Date.now()});
+ if(ch.messages.length>80)ch.messages=ch.messages.slice(-80);save();
+}
+function handleChatV4(raw,photo){
+ const text=String(raw||"").trim();const ch=chatState();
+ if(text||photo)pushChat("me",text,photo);
+ ch.draft="";ch.photo="";save();
+ const t=" "+text.toLowerCase().replace(/['’]/g,"")+" ";
+ const plan=activeAdaptivePlan();
+ // rescue: "14 loops?? it was 12" / "expected 12 actual 14"
+ let m=text.match(/(\d+)\s*loops?\D{0,20}?(?:was|expected|should be|instead of)\s*(\d+)/i)
+      ||text.match(/expected\s*(\d+)\D{0,20}?actual\s*(\d+)/i);
+ if(m){
+  let actual,expected;
+  if(/expected/i.test(text)){expected=m[1];actual=m[2];}else{actual=m[1];expected=m[2];}
+  const stage=(/ungather|seam|toe|crown/.test(t)||parseInt(expected,10)<=18)?"ungather":"body";
+  const r=rescueCalc(expected,actual,stage);
+  pushChat("them","Okay, breathe. 💛 "+r.title+"\n"+r.body);
+  save();go("chat");return;
+ }
+ // checkpoint: "20 rows 4 inches 36 loops"
+ m=text.match(/(\d+(?:\.\d+)?)\s*rows?\D{0,15}?(\d+(?:\.\d+)?)\s*(?:in|inch|inches)\D{0,15}?(\d+)\s*loops?/i);
+ if(m&&plan){
+  const cp=checkpointCalc(plan.calc,{rows:m[1],height:m[2],loops:m[3]});
+  adaptiveState().checkpoint=cp;
+  plan.progress.row=cp.rows;plan.progress.loops=cp.loops;plan.progress.height=cp.height;
+  if(plan.progress.stage==="cast")plan.progress.stage="body";
+  let txt="Thank you — your real numbers win. 📏\nYour gauge: "+cp.rowsPerIn+" rows/in.\nRemaining: "+cp.remainingInches+" in · about "+cp.remainingRows+" more rows to "+fmtIn(plan.calc.bodyLength)+" in.\nOld estimate "+cp.oldBodyRows+" body rows → new estimate "+cp.projectedTotalRows+".";
+  if(cp.loopWarning)txt+="\n⚠️ "+cp.loopWarning;
+  if(cp.fitWarning)txt+="\n⚠️ Fit warning before finishing: "+cp.fitWarning;
+  else txt+="\n✓ On track by relaxed finished size, not max stretch.";
+  pushChat("them",txt);save();go("chat");return;
+ }
+ // new project brain dump
+ const parsed=parseBrainDump(text);
+ if(parsed){
+  const newPlan=saveAdaptivePlan(parsed.spec);
+  pushChat("them",planChatText(newPlan.calc,parsed)+"\n\nTap Keep knitting when you're ready — first step is the cast-on.");
+  save();go("chat");return;
+ }
+ if(/\b(where am i|whats next|what is next|next step)\b/.test(t)&&plan){
+  pushChat("them","You're on "+planTitle(plan)+", row "+((plan.progress||{}).row||0)+", "+((plan.progress||{}).loops||plan.calc.castLoops)+" loops.\nNext: "+nextStepText(plan));
+  save();go("chat");return;
+ }
+ if(photo&&!text){
+  pushChat("them","I see your photo. 💛 Tell me your touch-count and height — like “20 rows, 4 inches, 36 loops” — and I'll check fit and remaining rows. If something looks wrong, tell me the count and I'll rescue it.");
+  save();go("chat");return;
+ }
+ if(/\b(something|wrong|mistake|oops|help|stuck)\b/.test(t)){
+  pushChat("them","No unraveling yet. 💛 Tell me your touch-count like “14 loops?? it was 12”, or send a photo of the whole row including both ends. I'll give the exact fix for that count.");
+  save();go("chat");return;
+ }
+ pushChat("them","I can sit with you on sizing, next steps, checkpoints, and rescues. Try one sentence: “hat for Steve, chunky yarn, 9mm” — or tell me your rows, inches, and loops.");
+ save();go("chat");
+}
+function bindChatV4(){
+ const inp=document.getElementById("chat-input");
+ if(inp)inp.addEventListener("input",()=>{chatState().draft=inp.value;save();});
+ const photo=document.getElementById("chat-photo");
+ if(photo)photo.addEventListener("change",()=>{
+  const draft=inp?inp.value:"";chatState().draft=draft;save();
+  const file=photo.files&&photo.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    handleChatV4(draft,c.toDataURL("image/jpeg",0.82));
+   };
+   img.onerror=()=>handleChatV4(draft,String(reader.result||""));
+   img.src=String(reader.result||"");
+  };
+  reader.readAsDataURL(file);
+ });
+}
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-v4]");if(!el)return;
+ const act=el.dataset.v4;
+ if(act==="keep"){ensureExampleV4();go("adaptive-player");}
+ else if(act==="home"){go("home");}
+ else if(act==="photo-chip"){const p=document.getElementById("chat-photo");if(p)p.click();else{go("chat");setTimeout(()=>{const q=document.getElementById("chat-photo");if(q)q.click();},50);}}
+ else if(act==="talk"){go("chat");setTimeout(()=>startVoice(false),60);}
+ else if(act==="wrong"){pushChat("them","No unraveling yet. 💛 Tell me your touch-count like “14 loops?? it was 12”, or send a photo of the whole row including both ends.");save();go("chat");}
+ else if(act==="new"){pushChat("them","Tell me in one sentence — project, who/size, yarn, needle if you know it. Like “socks for Steve's mom size 8 teal yarn 5mm”. I'll do the math, no questionnaire.");save();go("chat");}
+ else if(act==="send"){const inp=document.getElementById("chat-input");handleChatV4(inp?inp.value:"","");}
+ else if(act==="check-updates"){
+  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update();toast("Checking for updates… reopen once if a new version lands.");});}
+  else toast("You're on "+VERSION+". Reopen the app to refresh.");
+ }
+});
+
+window.NKN={parseBrainDump:parseBrainDump,handleChatV4:handleChatV4,calcPlan:calcPlan,checkpointCalc:checkpointCalc,rescueCalc:rescueCalc,tailFor:tailFor,decreaseSequence:decreaseSequence,adaptiveDefaults:adaptiveDefaults};
 
 
 /* v2 actions */

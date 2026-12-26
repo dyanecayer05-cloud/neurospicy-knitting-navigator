@@ -197,7 +197,7 @@ details.secondary summary{font-weight:900;font-size:1.05rem;cursor:pointer;paddi
 
 <script>
 "use strict";
-const VERSION = "v0.4.1";
+const VERSION = "v0.5.0";
 const STORE_KEY = "neurospicy-knitting-navigator-v1";
 
 /* ---------- content ---------- */
@@ -220,12 +220,12 @@ const PROJECTS = [
     {t:"Rows 2–5 — same rhythm",pose:"counting",b:"Every row is the same: knit 1, knit 2, purl 1, purl 2, repeated 10 times.\n\nTap the row counter each time you finish a row. Count your loops at the end of each row — it should stay 40.",look:"Ribbing growing, stretchy like a sock cuff.",before:"40 loops",after:"40 loops",cp:"Early checkpoint after Row 3: lay it flat and measure the width relaxed, then gently stretched. Write both numbers in your notes below."},
     {t:"Measure checkpoint",pose:"thinking",b:"Lay the piece flat, relaxed. Measure across. Then stretch it gently sideways and measure again.\n\nPrototype guide: around 8–9 inches relaxed and 11–12 inches stretched is in the right neighborhood for a women's size 8 slipper sock. Your yarn and tension may differ — the measurement matters more than the loop count.",look:"A stretchy ribbed band that can wrap around a foot with room to stretch.",cp:"Checkpoint: if it's much narrower than 8 inches relaxed, add loops now rather than fighting it later. Oops Rescue can help you decide."},
     {t:"Row 6 — shrink to 36",pose:"counting",b:"This row makes the sock hug the foot. Work the rhythm, but knit 2 stitches together 4 times, spread out across the row.\n\nOne easy way: knit 1, knit 2, purl 1, purl 2 — repeat 2 times, then knit 2 together once. Do that whole chunk 4 times, then finish the row in rhythm.",look:"Slightly narrower than the cuff. That's on purpose.",before:"40 loops",after:"36 loops",cp:"Checkpoint: touch-count says exactly 36."},
-    {t:"Rows 7–24 — cruise control",pose:"park",b:"Back to the rhythm: knit 1, knit 2, purl 1, purl 2 — now repeated 9 times per row (36 loops).\n\nThis is the long middle. Park it whenever you need; Loopy remembers your row. Height is your checkpoint when row-counting gets fuzzy: aim for about 6 inches total here.",look:"A ribbed tube-to-be, about 6 inches tall.",before:"36 loops",after:"36 loops",cp:"Checkpoint: about 6 inches tall, still 36 loops."},
-    {t:"Rows 25–40 — keep going to 10 inches",pose:"counting",b:"Same rhythm, 9 repeats per row, until the piece is about 10 inches tall total.\n\nTally each row. If you lose the row count, measure the height instead — height doesn't lie.",look:"About 10 inches of ribbing. It looks too long. It isn't; the toe shaping and seam use it up.",before:"36 loops",after:"36 loops",cp:"Checkpoint: about 10 inches tall, 36 loops."},
-    {t:"Toe rows — shrink the end",pose:"thinking",b:"4 shaping rows. On each row, knit 2 together 4 times spread across the row, keeping the rhythm as best you can.\n\nRow A: 36 → 32 loops\nRow B: 32 → 28 loops\nRow C: 28 → 24 loops\nRow D: 24 → 20 loops\n\nIt will look a bit scrunched. That's the toe forming.",look:"The end narrowing like the toe of a sock.",before:"36 loops",after:"20 loops",cp:"Checkpoint: 20 loops after the 4th shaping row."},
+    {t:"Rows 7–40 — cruise control",pose:"park",b:"Back to the rhythm: knit 1, knit 2, purl 1, purl 2 — now repeated 9 times per row (36 loops).\n\nThis is the long middle. Park it whenever you need; Loopy remembers your row. Height is your checkpoint when row-counting gets fuzzy: checkpoint at 20 rows / about 4 inches, then keep going.",look:"A ribbed tube-to-be, about 8 inches tall at row 40.",before:"36 loops",after:"36 loops",cp:"Checkpoint at row 20: about 4 inches relaxed, still 36 loops; about 38 rows remain to 11½ inches."},
+    {t:"Rows 41–60 — keep going to 11½ inches",pose:"counting",b:"Same rhythm, 9 repeats per row, until 60 rows and about 11½ inches relaxed total — laid flat, smoothed, NOT pulled.\n\nTally each row. If you lose the row count, measure the height instead — height doesn't lie.",look:"About 11½ inches relaxed. It looks long because it includes foot plus warm ankle cuff.",before:"36 loops",after:"36 loops",cp:"Checkpoint: 60 rows, about 11½ inches relaxed, 36 loops. Do not start toe if relaxed height is under 11¼ inches."},
+    {t:"Toe rows — shrink the end",pose:"thinking",b:"4 all-knit toe rows, repeat each chunk 6 times:\nToe 1: knit 1, knit 2, knit 3, knit 4, knit 2 together (36→30)\nToe 2: knit 1, knit 2, knit 3, knit 2 together (30→24)\nToe 3: knit 1, knit 2, knit 2 together (24→18)\nToe 4: knit 1, knit 2 together (18→12)\n\nIt will look a bit scrunched. That's the toe forming.",look:"The end narrowing like the toe of a sock.",before:"36 loops",after:"12 loops",cp:"Checkpoint: 12 loops after toe row 4."},
     {t:"Gather the toe closed",pose:"rescue",b:"Cut the yarn leaving a tail about 24 inches. Thread the tail onto a yarn needle.\n\nSlide the needle through every loop on the knitting needle, then slide the knitting needle out. Pull the tail gently — the toe gathers closed like a drawstring bag.\n\nPush the needle through the center to the inside and make 2–3 small stitches to lock it.",look:"A closed, rounded toe with no hole.",cp:"Checkpoint: tug gently — the toe stays closed."},
-    {t:"Seam the sock",pose:"park",b:"Fold the piece in half lengthwise, inside-out. Using the long tail or a new length of yarn, sew the long edges together from toe to cuff with small stitches, catching one loop from each side.\n\nLeave the cuff end open — that's where the foot goes in.",look:"A sock shape! Slightly lumpy is fine and normal.",cp:"Checkpoint: try it on or measure against the foot it is for."},
-    {t:"Tidy and finish",pose:"finish",b:"Weave in loose tails on the inside with 3–4 back-and-forth stitches each, then trim.\n\nAny messy loose loop? Don't cut it. Tack it flat on the inside with sewing thread.\n\nOptional: non-slip dots on the sole, or wear inside slippers — knitted soles can be slippery on hard floors.",look:"A finished slipper sock, ready for its partner.",cp:"Checkpoint: no loose tails waving around inside."},
+    {t:"Seam the sock",pose:"park",b:"Fold lengthwise INSIDE-OUT, seam ridge will end up inside. Whipstitch long edges from toe toward cuff: front, through both layers, out back, wrap around edge, move about ¼ inch. STOP 2 inches from the top so cuff flaps overlap for the button. Knot at bottom of opening. Turn RIGHT-SIDE OUT.",look:"A sock shape! Slightly lumpy is fine and normal.",cp:"Checkpoint: try it on or measure against the foot it is for."},
+    {t:"Button, loops, tidy",pose:"finish",b:"Sock RIGHT-SIDE OUT. Overlap cuff flaps about 1 inch. Sew 1 bigger button with doubled purple thread on outside of underneath flap, ½ inch below top and ½ inch in from opening; 5–6 passes, wrap thread under button, knot inside. Short yarn loop on top flap = tightest comfortable; second loop about ½ inch longer = looser. Test both. Weave tails inside with 3–4 back-and-forth stitches, then trim.\n\nAny messy loose loop? Don't cut it. Tack it flat on the inside with sewing thread.\n\nOptional: non-slip dots on the sole, or wear inside slippers — knitted soles can be slippery on hard floors.",look:"A finished slipper sock, ready for its partner.",cp:"Checkpoint: no loose tails waving around inside."},
     {t:"Make sock 2 match",pose:"welcome",b:"Repeat the same steps for sock 2, using your notes from sock 1 — same loop counts, same height checkpoints.\n\nMatching the measurements matters more than matching the row counts.",look:"A pair!",cp:"Checkpoint: both socks about the same height side by side."}
   ],
   finish:["Toe gathered and locked","Side seam sewn, cuff left open","Tails woven in, nothing cut that shouldn't be","Tried on or measured against the foot","Non-slip plan decided (dots or wear in slippers)","Sock 2 made to match"]
@@ -276,13 +276,13 @@ const RESCUES = [
  {id:"lost", label:"I lost count 🔢", title:"Lost count — count by touch",
   body:"Put the work down. Touch each loop on the needle and count out loud in groups of 10. Your touch-count is the truth.\n\nLost the row count too? Measure the height instead and compare with your step's checkpoint. Height doesn't lie.\n\nThen set the counters above to match reality and carry on."},
  {id:"dropped", label:"Dropped stitch 🫳", title:"Dropped stitch — catch it first",
-  body:"First, stop it running: push a safety pin, paper clip, or scrap of yarn through the dropped loop so it can't unravel further.\n\nSave-the-work option: if it's near the edge or only dropped 1–2 rows, you can ladder it back up with a crochet hook or needle tip, one rung at a time.\n\nIf it ran far and the fabric looks okay, sew the loop flat on the inside later. Not every drop needs a rescue mission."},
+  body:"First, stop it running: push a scrap of yarn through the dropped loop so it can't unravel further.\n\nSave-the-work option: if it's near the edge or only dropped 1–2 rows, you can ladder it back up with a crochet hook or needle tip, one rung at a time.\n\nIf it ran far and the fabric looks okay, sew the loop flat on the inside later. Not every drop needs a rescue mission."},
  {id:"yo", label:"Accidental yarn over 🕳️", title:"Yarn over — that's the hole-maker",
   body:"A yarn over makes a new loop AND a little hole. It happens when yarn goes over the needle between stitches.\n\nSave-the-work option: on the next row, knit that extra loop together with its neighbor. The hole mostly disappears in ribbing.\n\nPrevention for next time: yarn travels BETWEEN the needle tips when you switch knit and purl."},
  {id:"tension", label:"Too tight / too loose 🪢", title:"Tension wobbles are normal",
   body:"Too tight to slide? You're probably pulling each stitch snug after making it. Let the needle size set the stitch size — just form the loop and move on.\n\nToo loose and floppy? Check you aren't splitting the strands, and give the working yarn a gentle (not yank) tension.\n\nSave-the-work option: uneven tension usually evens out a lot after washing and drying flat. Judge the finished piece, not the row in progress."},
  {id:"unknown", label:"I don't know what happened 🤷", title:"Mystery mess — triage",
-  body:"Step 1: Stop. Don't pull anything. Put a pin or scrap yarn through any loose loops so nothing unravels while you think.\n\nStep 2: Touch-count your loops. Compare with your step's count. Off by 1–2? Absorb it with knit-2-together or a quiet increase and keep going.\n\nStep 3: Look at the fabric. Does it still look like the project? If yes, it probably is fine.\n\nRestarting is always allowed, but it's the last resort, not the first. Most messes can be absorbed, tacked, or sewn flat inside."}
+  body:"Step 1: Stop. Don't pull anything. Put scrap yarn through any loose loops so nothing unravels while you think.\n\nStep 2: Touch-count your loops. Compare with your step's count. Off by 1–2? Absorb it with knit-2-together or a quiet increase and keep going.\n\nStep 3: Look at the fabric. Does it still look like the project? If yes, it probably is fine.\n\nRestarting is always allowed, but it's the last resort, not the first. Most messes can be absorbed, tacked, or sewn flat inside."}
 ];
 
 const CHEERS = {
@@ -377,7 +377,7 @@ function render(){
   if(state.view==="plan") return renderPlan();
   if(state.view==="adaptive-player") return renderPlayerV4();
   if(state.view==="checkpoint") return renderCheckpoint();
-  if(state.view==="rescue") return renderChatV4();
+  if(state.view==="rescue") return renderRescueV3();
   if(state.view==="old-home") return renderHome();
   return renderHomeV4();
 }
@@ -866,7 +866,7 @@ function renderStitch(){
   ${switching?`<div class="checkpoint"><b>Switching ${prevType} → ${lab.type}:</b> move yarn <b>BETWEEN</b> the needle tips — never over the needle.</div>`:""}
   ${s.checkpoint?`<div class="look"><b>✓ Row complete checkpoint.</b><br>Touch-count your loops. Stay at <b>${s.loops} loops</b>. Measure height if this row was a checkpoint row.<br><br>
    <div class="btn-row"><button class="btn btn-primary btn-small" data-v2="checkpoint-ok">Count matches ✓</button>
-   <button class="btn btn-soft btn-small" data-v2="nav" data-id="rescue">Count is off 🛟</button></div></div>`:""}
+   <button class="btn btn-soft btn-small" data-v5="rescue">Count is off 🛟</button></div></div>`:""}
   <div style="height:14px"></div>
   <button class="btn btn-coral giantbtn" data-v2="stitch-done">Done — next stitch ✓</button>
   <div style="height:10px"></div>
@@ -1109,7 +1109,7 @@ function voiceHTML(full){
   <option value="checkpoint" ${voiceMode()==="checkpoint"?"selected":""}>Next stitch + checkpoints</option>
   <option value="chatty" ${voiceMode()==="chatty"?"selected":""}>Chatty Loopy</option>
  </select>
- <div class="btn-row"><button class="btn btn-primary" data-v2="voice-male">♂ Male Loopy</button>
+ <div class="btn-row"><button class="btn btn-primary" data-v2="voice-male">♂ Male Loopy</button><button class="btn btn-soft" data-v2="voice-female">♀ Female Loopy</button>
  <button class="btn btn-soft" data-v2="voice-preview">▶ Preview Loopy</button>
  <button class="btn btn-ghost" data-v2="nav" data-id="setup">Change Loopy's voice</button></div>`}
  ${voiceSupported()?"":`<div class="look">Voice recognition is not available in this browser. In Chrome or the updated Android app it should work; big tap buttons still work everywhere.</div>`}
@@ -1355,7 +1355,7 @@ const ADAPT_TYPES={
 const YARN_GAUGE={
  fingering:{label:"Fingering / sock",recNeedle:2.75,sts:7.7,rows:8.6,yardsPerSqIn:1.65,yardsPerGram:4.2},
  dk:{label:"DK / light worsted",recNeedle:4,sts:6.5,rows:6.4,yardsPerSqIn:1.32,yardsPerGram:2.7},
- worsted:{label:"Worsted / medium",recNeedle:5,sts:4.72,rows:4.2,yardsPerSqIn:1.12,yardsPerGram:2.0},
+ worsted:{label:"Worsted / medium",recNeedle:5,sts:4.72,rows:5.22,yardsPerSqIn:1.12,yardsPerGram:2.0},
  bulky:{label:"Bulky",recNeedle:6.5,sts:4.1,rows:3.4,yardsPerSqIn:0.82,yardsPerGram:1.35},
  superbulky:{label:"Super bulky / chunky",recNeedle:9,sts:2.9,rows:2.6,yardsPerSqIn:0.58,yardsPerGram:0.95}
 };
@@ -1702,7 +1702,7 @@ function renderAdaptivePlayer(){
  ${loopyBubble("One exact next step. I remember the count, the target, and where you parked it.")}
  <section class="card stepcard"><div class="kicker">${esc(planTitle(plan))} · ${esc(pr.stage)} · Row ${pr.row||0} of about ${c.totalRows}</div>
  <div class="progressbar"><i style="width:${pct}%"></i></div>
- <h2>${esc(nextStepText(plan))}</h2>
+ <h2>${esc(currentStep(plan).title)}</h2>${exactStepHTML(plan,false)}
  <div class="countline"><div><span>Loops now</span><b>${pr.loops||c.castLoops}</b></div>
  <div><span>Target height</span><b>${fmtIn(c.bodyLength)} in</b></div>
  <div><span>Finished relaxed</span><b>${fmtIn(c.finishedLength)} in</b></div></div>
@@ -1726,9 +1726,9 @@ function renderCheckpoint(){
  const cp=adaptiveState().checkpoint;
  app.innerHTML=headerHTML()+loopyBubble("Give me your real numbers and I recalculate. Height and touch-count beat guessing.")+`
  <section class="card"><h2 style="margin-top:0">📏 Checkpoint — ${esc(planTitle(plan))}</h2>
- <p class="small">Early checkpoint: after 2–3 rows, measure width relaxed and gently stretched. Later: rows + height + loops. Example: 20 rows, 4 in, 36 loops.</p>
+ <p class="small">Touch-count loops. Relaxed = laid flat, smoothed gently, NOT pulled at all. Example: 20 rows, 4 in, 36 loops → about 38 rows remain to 11½ in. Nothing changes until you tap Use new plan.</p>
  <div class="grid2"><div>${field("Rows done","cp-rows",(plan.progress&&plan.progress.row)||20,"number")}</div>
- <div>${field("Height relaxed (in)","cp-height",4,"number")}</div></div>
+ <div>${field("Height relaxed (in) — laid flat, smoothed, NOT pulled","cp-height",(plan.progress&&plan.progress.height)||"","number")}</div></div>
  <div class="grid2"><div>${field("Loop count (touch-count)","cp-loops",(plan.progress&&plan.progress.loops)||plan.calc.bodyLoops,"number")}</div>
  <div>${field("Width relaxed (in, optional)","cp-width-r","","number")}</div></div>
  ${field("Width gently stretched (in, optional)","cp-width-s","","number")}
@@ -1750,7 +1750,7 @@ function renderRescueV3(){
  const result=(r.expected!==""&&r.actual!=="")?rescueCalc(r.expected,r.actual,r.stage):null;
  app.innerHTML=headerHTML()+loopyBubble("No shame, no instant restart. Tell me expected vs actual and I’ll give the exact fix for that count.")+`
  <section class="card"><h2 style="margin-top:0">🛟 Rescue</h2>
- <div class="grid2"><div>${field("Expected loops","rescue-expected",r.expected,"number")}</div>
+ <div class="chips">${["extra loop","missing loop","dropped stitch","loose edge loop","too short","too long","lost count"].map(x=>`<button class="chipbtn" data-v5="rescue-kind" data-id="${x}">${x}</button>`).join("")}</div><div class="grid2"><div>${field("Expected loops","rescue-expected",r.expected,"number")}</div>
  <div>${field("Actual loops (touch-count)","rescue-actual",r.actual,"number")}</div></div>
  <label class="q" for="rescue-stage">Where are you?</label>
  <select class="field" id="rescue-stage">
@@ -1808,13 +1808,7 @@ document.addEventListener("click",e=>{
  if(act==="nav"){if(id!=="stitch")stopVoice();go(id);}
  else if(act==="old-home"){state.view="old-home";save();render();}
  else if(act==="start-type"){a.draft=adaptiveDefaults(id);a.wizardStep=0;save();go("wizard");}
- else if(act==="example-sock"){
-  const spec=Object.assign(adaptiveDefaults("sock"),{who:"Steve's mom",sizeValue:8,sizeLabel:"Women's shoe size 8",
-   yarnWeight:"worsted",needleMm:5,strands:1,stitch:"rib",fit:"regular",hand:"left",closure:true});
-  const plan=saveAdaptivePlan(spec,{stage:"body",row:20,loops:36,shapingIndex:0,history:[]});
-  plan.note="Teal variegated worsted, repaired fragile 5 mm bamboo circular — knit gently. Current restart: 20 rows, about 4 in, 36 loops. One button per sock.";
-  save();go("adaptive-player");toast("Real sock example loaded 🧦 Checkpoint: 20 rows, 4 in, 36 loops.");
- }
+ else if(act==="example-sock"){loadSock2Example();}
  else if(act==="wizard-choice"){
   captureWizard();const d=wizardDraft(),key=el.dataset.key;let val=el.dataset.val;
   if(["sizeValue","needleMm","strands"].includes(key))val=parseFloat(val);
@@ -1842,44 +1836,20 @@ document.addEventListener("click",e=>{
   plan.calc=calcPlan(spec);plan.updatedAt=Date.now();save();render();
   toast("Recalculated: cast "+old.castLoops+" → "+plan.calc.castLoops+", tail "+old.tailInches+" → "+plan.calc.tailInches+" in.");
  }
- else if(act==="player-done"){
-  const plan=activeAdaptivePlan();if(!plan)return;const c=plan.calc,pr=plan.progress;
-  pr.history=pr.history||[];pr.history.push(JSON.parse(JSON.stringify({stage:pr.stage,row:pr.row,loops:pr.loops,shapingIndex:pr.shapingIndex||0})));
-  if(pr.stage==="cast"){pr.stage="body";pr.row=0;pr.loops=c.castLoops;}
-  else if(pr.stage==="body"){
-   pr.row++;
-   if(c.spec.type==="sock"&&pr.row===6)pr.loops=c.bodyLoops;
-   else if(!(c.spec.type==="sock"&&pr.row<6))pr.loops=c.bodyLoops;
-   if(pr.row>=c.bodyRows)pr.stage=c.shaping.length?"shaping":"finish";
-  }else if(pr.stage==="shaping"){
-   const sh=c.shaping[pr.shapingIndex||0];if(sh)pr.loops=sh.to;
-   pr.shapingIndex=(pr.shapingIndex||0)+1;pr.row++;
-   if(pr.shapingIndex>=c.shaping.length)pr.stage="finish";
-  }else if(pr.stage==="finish"){pr.stage="done";}
-  plan.updatedAt=Date.now();save();render();voiceFeedback(pr.stage==="finish");
-  if(voiceMode()!=="off")speak(nextStepText(plan),"next");
- }
- else if(act==="player-undo"){
-  const plan=activeAdaptivePlan();if(!plan||!plan.progress.history||!plan.progress.history.length){toast("Nothing to undo yet.");return;}
-  const prev=plan.progress.history.pop();Object.assign(plan.progress,prev);save();render();toast("Undone ↩");
- }
+ else if(act==="player-done"){const plan=activeAdaptivePlan();if(!plan){toast("No active project yet — tell me what we are making first.");go("chat");return;}advancePlan(plan);render();}
+ else if(act==="player-undo"){const plan=activeAdaptivePlan();if(!plan||!undoPlan(plan)){toast("Nothing to undo yet.");return;}render();toast("Undone ↩ "+currentStep(plan).title);}
  else if(act==="player-park"){stopVoice();const plan=activeAdaptivePlan();if(plan)plan.progress.parkedAt=Date.now();save();go("home");toast("Parked 🔖 Loopy kept your exact next step.");}
  else if(act==="player-stitch"){const plan=activeAdaptivePlan();if(plan){syncAdaptiveStitch(plan);save();go("stitch");}}
  else if(act==="checkpoint-calc"){
-  const plan=activeAdaptivePlan();if(!plan)return;
+  const plan=activeAdaptivePlan();if(!plan){toast("No active project for a checkpoint yet.");return;}
   const input={rows:document.getElementById("cp-rows").value,height:document.getElementById("cp-height").value,
    loops:document.getElementById("cp-loops").value,widthRelaxed:document.getElementById("cp-width-r").value,
    widthStretched:document.getElementById("cp-width-s").value};
-  a.checkpoint=checkpointCalc(plan.calc,input);a.checkpointInput=input;save();render();
+  if(input.rows===""||input.height===""||input.loops===""||!(parseFloat(input.height)>0)){toast("Checkpoint needs rows, relaxed height, and touch-count loops.");return;}
+  a.checkpoint=checkpointCalc(plan.calc,input);a.checkpointInput=input;a.checkpointPending=true;save();render();toast("Recalculated — nothing changed until you tap Use new plan.");
  }
- else if(act==="checkpoint-accept"){
-  const plan=activeAdaptivePlan(),cp=a.checkpoint;if(!plan||!cp)return;
-  plan.calc.bodyRows=cp.projectedTotalRows;plan.calc.totalRows=cp.projectedTotalRows+plan.calc.shaping.length;
-  plan.progress.row=cp.rows;plan.progress.loops=cp.loops;plan.progress.height=cp.height;
-  if(plan.progress.stage==="cast")plan.progress.stage="body";
-  save();go("adaptive-player");toast("New plan: about "+cp.remainingRows+" rows remaining 📏");
- }
- else if(act==="rescue-calc"){captureRescueForm();render();}
+ else if(act==="checkpoint-accept"){acceptCheckpoint(true);}
+ else if(act==="rescue-calc"){const r=captureRescueForm();if(r.expected===""||r.actual===""){toast("Rescue needs expected and actual touch-count loops.");return;}render();toast("Exact fix below 🛟");}
 });
 
 /* ---------- v0.4 A+B: Sit With Me chat + Yarn Room ---------- */
@@ -1924,7 +1894,8 @@ function chatBubbleHTML(){
  return `<div class="chatmsg them">Hey. I kept your place. 💛\n<b>${esc(planTitle(plan))} · row ${pr.row||0} · ${pr.loops||plan.calc.castLoops} loops${pr.height?" · about "+pr.height+" inches":""}.</b>\nKeep going, or show me what you've got?</div>`;
 }
 function chipsHTML(){
- return `<div class="chips">
+ const pending=adaptiveState().checkpointPending;
+ return `<div class="chips">${pending?`<button class="chipbtn" data-v5="checkpoint-accept">✓ Use checkpoint plan</button><button class="chipbtn" data-v5="checkpoint-keep">Keep current plan</button>`:""}
  <button class="chipbtn" data-v4="keep">▶ Keep knitting</button>
  <button class="chipbtn" data-v4="photo-chip">📷 Show photo</button>
  <button class="chipbtn" data-v4="talk">🎙 Talk</button>
@@ -1943,11 +1914,11 @@ function renderHomeV4(){
  ensureExampleV4();
  const plan=activeAdaptivePlan(),oldCount=(state.realProjects||[]).length;
  app.innerHTML=headerHTML()+yarnRoomHTML(plan)+`
- <section class="chatwrap">${chatBubbleHTML()}${chipsHTML()}
- <button class="btn btn-coral giantbtn" data-v4="keep">▶ Keep knitting${plan?" — row "+(((plan.progress||{}).row||0)+1):""}</button>
+ <section class="chatwrap">${chatBubbleHTML()}${plan?exactStepHTML(plan,true):""}${chipsHTML()}
+ <button class="btn btn-coral giantbtn" data-v4="keep">▶ ${plan?esc(currentStep(plan).doneLabel||"Do this next step"):"Start — tell me what we're making"}</button>
  ${chatBarHTML()}</section>
  <details class="card secondary"><summary>More tools & saved work</summary>
-  <p class="small">How-tos, backup, settings, voice and your old projects live here — nothing was wiped. ${VERSION}</p>
+  <p class="small">How-tos, backup, settings, voice and your old projects live here — nothing was wiped. ${VERSION}</p>${plansHTML()}<button class="btn btn-soft" data-v5="sock2">🧦 Sock 2 exact plan</button><div style="height:8px"></div>
   <div class="btn-row"><button class="btn btn-soft" data-v3="nav" data-id="projects">🧶 My Projects (${oldCount})</button>
   <button class="btn btn-soft" data-v3="nav" data-id="howtos">👀 How-tos</button></div>
   <div style="height:8px"></div><div class="btn-row">
@@ -1975,12 +1946,12 @@ function renderPlayerV4(){
  const nextRow=(pr.row||0)+1;
  app.innerHTML=headerHTML()+yarnRoomHTML(plan,true)+`
  <section class="card stepcard"><div class="kicker">${esc(planTitle(plan))} · ${esc(pr.stage)} · Row ${pr.row||0} of about ${c.totalRows}</div>
- <h2>${esc(nextStepText(plan))}</h2>
- <div class="countline"><div><span>End with</span><b>${pr.stage==="body"&&c.spec.type==="sock"&&pr.row<5?c.castLoops:(pr.loops||c.bodyLoops)} loops</b></div>
+ <h2>${esc(currentStep(plan).title)}</h2>${exactStepHTML(plan,false)}
+ <div class="countline"><div><span>Count before</span><b>${esc(currentStep(plan).before||"—")}</b></div><div><span>Count after</span><b>${esc(currentStep(plan).after||"—")}</b></div>
  <div><span>Target</span><b>${fmtIn(c.bodyLength)} in</b></div>
  <div><span>Finished relaxed</span><b>${fmtIn(c.finishedLength)} in</b></div></div>
  <p class="body">${esc(HAND_TEXT[c.spec.hand]||HAND_TEXT[state.settings.hand])} Yarn moves <b>between</b> needle tips, never over. No safety-pin markers.</p>
- <button class="btn btn-coral bigdone" data-v3="player-done">✓ Done — row ${nextRow+1}</button>
+ <button class="btn btn-coral bigdone" data-v3="player-done">✓ Done — ${esc(currentStep(plan).doneLabel||"next tiny step")}</button>
  <div style="height:8px"></div><div class="btn-row">
  <button class="btn btn-soft" data-v3="player-undo">↩ Undo</button>
  <button class="btn btn-ghost" data-v3="player-park">🔖 Park it</button></div>
@@ -2003,7 +1974,7 @@ function parseBrainDump(raw){
  const inchM=t.match(/(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")\b/);
  if(sizeM)spec.sizeValue=parseFloat(sizeM[1]);
  else if(inchM&&(type==="hat"||type==="cozy"||type==="scarf"))spec.sizeValue=parseFloat(inchM[1]);
- const needleM=t.match(/(\d+(?:\.\d+)?)\s*mm\b/);
+ const needleM=t.match(/(\d+(?:\.\d+)?)\s*mm\b/); const usNeedle=t.match(/\bus\s*(\d+(?:\.\d+)?)\b/); const US_MM={"2.5":3,"3":3.25,"4":3.5,"5":3.75,"6":4,"7":4.5,"8":5,"9":5.5,"10":6,"10.5":6.5,"11":8,"13":9,"15":10,"17":12.75}; if(!needleM&&usNeedle&&US_MM[usNeedle[1]])spec.needleMm=US_MM[usNeedle[1]];
  if(needleM)spec.needleMm=parseFloat(needleM[1]);
  if(/\b(fingering|sock yarn)\b/.test(t))spec.yarnWeight="fingering";
  else if(/\bdk\b/.test(t))spec.yarnWeight="dk";
@@ -2029,7 +2000,7 @@ function parseBrainDump(raw){
  if(whoM&&!/^(size|me|a|the)$/i.test(whoM[1].trim()))spec.who=whoM[1].trim().replace(/\s+(size|teal|pink|blue|red|green|purple|worsted|bulky).*$/i,"");
  const colors=["teal","pink","purple","blue","red","green","yellow","orange","burgundy","brown","navy","grey","gray","cream","black","white"];
  const color=colors.find(c=>t.includes(" "+c+" ")||t.includes(" "+c+" yarn"));
- spec.sizeLabel=type==="sock"?("Women's shoe size "+spec.sizeValue):type==="hat"?("Head about "+spec.sizeValue+" in around"):type==="cozy"?("Mug about "+spec.sizeValue+" in around"):(spec.sizeValue+" in wide");
+ spec.sizeLabel=type==="sock"?((/\bmen/.test(t)?"Men's":"Women's")+" shoe size "+spec.sizeValue):type==="hat"?("Head about "+spec.sizeValue+" in around"):type==="cozy"?("Mug about "+spec.sizeValue+" in around"):(spec.sizeValue+" in wide");
  return {spec:spec,color:color||"",assumed:!sizeM&&!inchM};
 }
 function planChatText(calc,parsed){
@@ -2051,60 +2022,47 @@ function pushChat(from,text,photo){
  if(ch.messages.length>80)ch.messages=ch.messages.slice(-80);save();
 }
 function handleChatV4(raw,photo){
- const text=String(raw||"").trim();const ch=chatState();
+ const text=String(raw||"").trim().replace(/½/g,".5").replace(/¼/g,".25");const ch=chatState();
  if(text||photo)pushChat("me",text,photo);
  ch.draft="";ch.photo="";save();
  const t=" "+text.toLowerCase().replace(/['’]/g,"")+" ";
  const plan=activeAdaptivePlan();
- // rescue: "14 loops?? it was 12" / "expected 12 actual 14"
- let m=text.match(/(\d+)\s*loops?\D{0,20}?(?:was|expected|should be|instead of)\s*(\d+)/i)
-      ||text.match(/expected\s*(\d+)\D{0,20}?actual\s*(\d+)/i);
- if(m){
-  let actual,expected;
-  if(/expected/i.test(text)){expected=m[1];actual=m[2];}else{actual=m[1];expected=m[2];}
-  const stage=(/ungather|seam|toe|crown/.test(t)||parseInt(expected,10)<=18)?"ungather":"body";
-  const r=rescueCalc(expected,actual,stage);
-  pushChat("them","Okay, breathe. 💛 "+r.title+"\n"+r.body);
-  save();go("chat");return;
- }
- // checkpoint: "20 rows 4 inches 36 loops"
- m=text.match(/(\d+(?:\.\d+)?)\s*rows?\D{0,15}?(\d+(?:\.\d+)?)\s*(?:in|inch|inches)\D{0,15}?(\d+)\s*loops?/i);
+ if(!text&&photo){pushChat("them","I see your photo. 💛 I cannot count loops reliably from a photo — your touch-count wins. Tell me rows, relaxed inches, and loops, or what looks wrong, and I will do the exact math/rescue.");save();go("chat");return;}
+ if(/\b(done|finished that|next step done)\b/.test(t)&&plan&&!parseBrainDump(text)){advancePlan(plan);pushChat("them","Done ✓ Next tiny step:\n"+stepChatText(plan));save();go("chat");return;}
+ if(/\b(undo|go back)\b/.test(t)&&plan){pushChat("them",undoPlan(plan)?("Undone ↩ Back to:\n"+stepChatText(plan)):"Nothing to undo yet.");save();go("chat");return;}
+ if(/\b(where am i|whats next|what is next|next step|keep knitting)\b/.test(t)&&plan){pushChat("them",stepChatText(plan));save();go("chat");return;}
+ const rescue=parseRescueText(text,plan);
+ if(rescue){pushChat("them",rescue);save();go("chat");return;}
+ let m=text.match(/(\d+(?:\.\d+)?)\s*rows?\D{0,18}?(\d+(?:\.\d+)?)\s*(?:in|inch|inches)\D{0,18}?(\d+)\s*loops?/i)
+      ||text.match(/(\d+)\s*loops?\D{0,18}?(\d+(?:\.\d+)?)\s*rows?\D{0,18}?(\d+(?:\.\d+)?)\s*(?:in|inch|inches)/i);
  if(m&&plan){
-  const cp=checkpointCalc(plan.calc,{rows:m[1],height:m[2],loops:m[3]});
-  adaptiveState().checkpoint=cp;
-  plan.progress.row=cp.rows;plan.progress.loops=cp.loops;plan.progress.height=cp.height;
-  if(plan.progress.stage==="cast")plan.progress.stage="body";
-  let txt="Thank you — your real numbers win. 📏\nYour gauge: "+cp.rowsPerIn+" rows/in.\nRemaining: "+cp.remainingInches+" in · about "+cp.remainingRows+" more rows to "+fmtIn(plan.calc.bodyLength)+" in.\nOld estimate "+cp.oldBodyRows+" body rows → new estimate "+cp.projectedTotalRows+".";
+  const input=/loops/i.test(m[0].slice(0,12))?{loops:m[1],rows:m[2],height:m[3]}:{rows:m[1],height:m[2],loops:m[3]};
+  const cp=checkpointCalc(plan.calc,input);adaptiveState().checkpoint=cp;adaptiveState().checkpointInput=input;adaptiveState().checkpointPending=true;
+  let txt="Thank you — your real numbers win. 📏\nYour gauge: "+cp.rowsPerIn+" rows/in.\nRemaining: "+cp.remainingInches+" in · about "+cp.remainingRows+" more rows to "+fmtIn(plan.calc.bodyLength)+" in relaxed (laid flat, smoothed, NOT pulled).\nOld estimate "+cp.oldBodyRows+" body rows → new estimate "+cp.projectedTotalRows+".\nNothing changed yet — tap Use checkpoint plan, or Keep current plan.";
   if(cp.loopWarning)txt+="\n⚠️ "+cp.loopWarning;
   if(cp.fitWarning)txt+="\n⚠️ Fit warning before finishing: "+cp.fitWarning;
-  else txt+="\n✓ On track by relaxed finished size, not max stretch.";
   pushChat("them",txt);save();go("chat");return;
  }
- // new project brain dump
+ if(/\b(start|make|begin)\b.*\bsock 2\b|\bsock 2\b.*\b(start|make|begin)\b/.test(t)){loadSock2Example();pushChat("them","Sock 2 loaded to match sock 1.\n"+stepChatText(activeAdaptivePlan()));save();go("chat");return;}
  const parsed=parseBrainDump(text);
+ if(parsed&&/\?\s*$/.test(text)&&!/\b(make|start|begin|new project|plan)\b/.test(t)){pushChat("them",plan?("Good question — I did not create/reset a project. Your place:\n"+stepChatText(plan)):"Tell me project, who/size, yarn, needle in one sentence and I will calculate it.");save();go("chat");return;}
  if(parsed){
-  const newPlan=saveAdaptivePlan(parsed.spec);
-  pushChat("them",planChatText(newPlan.calc,parsed)+"\n\nTap Keep knitting when you're ready — first step is the cast-on.");
-  save();go("chat");return;
+  const correction=/\b(actually|change|correction|no,|instead|make it|use)\b/.test(t);
+  if(plan&&correction&&parsed.spec.type===plan.calc.spec.type){
+   const old=plan.calc;plan.calc=calcPlan(Object.assign({},old.spec,parsed.spec,{who:parsed.spec.who||old.spec.who}));plan.updatedAt=Date.now();ensurePlanProgress(plan,true);save();
+   pushChat("them","Recalculated your current project — progress kept. Old cast "+old.castLoops+"/tail "+old.tailInches+" in → new cast "+plan.calc.castLoops+"/tail "+plan.calc.tailInches+" in.\n"+planChatText(plan.calc,parsed)+"\nNext:\n"+stepChatText(plan));save();go("chat");return;
+  }
+  const dup=adaptiveState().plans.find(x=>x.calc.spec.type===parsed.spec.type&&x.calc.spec.sizeValue===parsed.spec.sizeValue&&x.calc.spec.needleMm===parsed.spec.needleMm&&(x.calc.spec.who||"")===(parsed.spec.who||"")&&x.progress&&x.progress.stage!=="done");
+  if(dup){adaptiveState().activePlanId=dup.id;save();pushChat("them","That project is already here — I kept your place instead of making a duplicate.\n"+stepChatText(dup));save();go("chat");return;}
+  const newPlan=saveAdaptivePlan(parsed.spec);state.settings.hand=parsed.spec.hand;ensurePlanProgress(newPlan);
+  pushChat("them",planChatText(newPlan.calc,parsed)+"\n\nFirst tiny step:\n"+stepChatText(newPlan));save();go("chat");return;
  }
- if(/\b(where am i|whats next|what is next|next step)\b/.test(t)&&plan){
-  pushChat("them","You're on "+planTitle(plan)+", row "+((plan.progress||{}).row||0)+", "+((plan.progress||{}).loops||plan.calc.castLoops)+" loops.\nNext: "+nextStepText(plan));
-  save();go("chat");return;
- }
- if(photo&&!text){
-  pushChat("them","I see your photo. 💛 Tell me your touch-count and height — like “20 rows, 4 inches, 36 loops” — and I'll check fit and remaining rows. If something looks wrong, tell me the count and I'll rescue it.");
-  save();go("chat");return;
- }
- if(/\b(something|wrong|mistake|oops|help|stuck)\b/.test(t)){
-  pushChat("them","No unraveling yet. 💛 Tell me your touch-count like “14 loops?? it was 12”, or send a photo of the whole row including both ends. I'll give the exact fix for that count.");
-  save();go("chat");return;
- }
- pushChat("them","I can sit with you on sizing, next steps, checkpoints, and rescues. Try one sentence: “hat for Steve, chunky yarn, 9mm” — or tell me your rows, inches, and loops.");
- save();go("chat");
+ if(/\b(something|wrong|mistake|oops|help|stuck)\b/.test(t)){pushChat("them","No unraveling, no cutting. 💛 Tell me in plain words: extra loop, missing loop, dropped stitch, loose edge, too short, too long, or lost count. Add your touch-count if you have it.");save();go("chat");return;}
+ pushChat("them","I did not understand that yet, so I changed nothing. Try: “socks for Steve's mom size 8 teal worsted 5mm”, “20 rows 4 inches 36 loops”, “extra loop”, “too short”, or “where am I?”");save();go("chat");
 }
 function bindChatV4(){
  const inp=document.getElementById("chat-input");
- if(inp)inp.addEventListener("input",()=>{chatState().draft=inp.value;save();});
+ if(inp){inp.addEventListener("input",()=>{chatState().draft=inp.value;save();});inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(inp.value.trim())handleChatV4(inp.value,"");else toast("Type one sentence first.");}});}
  const photo=document.getElementById("chat-photo");
  if(photo)photo.addEventListener("change",()=>{
   const draft=inp?inp.value:"";chatState().draft=draft;save();
@@ -2127,21 +2085,296 @@ function bindChatV4(){
 document.addEventListener("click",e=>{
  const el=e.target.closest("[data-v4]");if(!el)return;
  const act=el.dataset.v4;
- if(act==="keep"){ensureExampleV4();go("adaptive-player");}
+ if(act==="keep"){ensureExampleV4();if(!activeAdaptivePlan()){toast("Tell me what we are making in one sentence first.");go("chat");return;}go("adaptive-player");}
  else if(act==="home"){go("home");}
  else if(act==="photo-chip"){const p=document.getElementById("chat-photo");if(p)p.click();else{go("chat");setTimeout(()=>{const q=document.getElementById("chat-photo");if(q)q.click();},50);}}
- else if(act==="talk"){go("chat");setTimeout(()=>startVoice(false),60);}
- else if(act==="wrong"){pushChat("them","No unraveling yet. 💛 Tell me your touch-count like “14 loops?? it was 12”, or send a photo of the whole row including both ends.");save();go("chat");}
+ else if(act==="talk"){const ap=activeAdaptivePlan();if(ap)syncAdaptiveStitch(ap);go("chat");setTimeout(()=>startVoice(false),60);}
+ else if(act==="wrong"){go("rescue");}
  else if(act==="new"){pushChat("them","Tell me in one sentence — project, who/size, yarn, needle if you know it. Like “socks for Steve's mom size 8 teal yarn 5mm”. I'll do the math, no questionnaire.");save();go("chat");}
- else if(act==="send"){const inp=document.getElementById("chat-input");handleChatV4(inp?inp.value:"","");}
+ else if(act==="send"){const inp=document.getElementById("chat-input");if(!inp||!inp.value.trim()){toast("Type one sentence first — or tap Keep knitting.");if(inp)inp.focus();return;}handleChatV4(inp.value,"");}
  else if(act==="check-updates"){
-  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update();toast("Checking for updates… reopen once if a new version lands.");});}
+  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistration().then(r=>{if(r){r.update();toast("Checking for updates… reopen once if a new version lands.");}else toast("No update checker registered yet — you are on "+VERSION+". Reopen online to refresh.");}).catch(()=>toast("Update check failed — you are on "+VERSION+"."));}
   else toast("You're on "+VERSION+". Reopen the app to refresh.");
  }
 });
 
 window.NKN={parseBrainDump:parseBrainDump,handleChatV4:handleChatV4,calcPlan:calcPlan,checkpointCalc:checkpointCalc,rescueCalc:rescueCalc,tailFor:tailFor,decreaseSequence:decreaseSequence,adaptiveDefaults:adaptiveDefaults};
 
+
+
+/* ---------- v0.5 functional core: one step engine for Yarn Room, chat, player, stitch, voice ---------- */
+let plansNormalizedV5=false,saveWarnedAt=0;
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));return true;}catch(e){const now=Date.now();if(now-saveWarnedAt>8000){saveWarnedAt=now;try{toast("⚠️ Storage full — that tap may not save. Remove a photo or export a backup.");}catch(_){}}return false;}}
+function ribSeq(repeats){return "knit 1, knit 2, purl 1, purl 2 ×"+repeats;}
+function row6Text(c){return "Repeat this chunk 4 times: knit 1, knit 2, purl 1, purl 2, knit 1, knit 2, purl 1, purl 2, knit 2 together, purl 1, purl 2. Knit 2 together uses 2 loops and makes 1. Chunk uses 10 loops, makes 9.";}
+function toeText(sh){return "Repeat 6 times: "+sh.text.replace(/; then /g,"; repeat: ");}
+function planSteps(plan){
+ const c=plan.calc,s=c.spec,steps=[];
+ const hand=HAND_TEXT[s.hand]||HAND_TEXT[state.settings.hand];
+ steps.push({id:"setup",stage:"cast",title:"Get ready — exact supplies",doneLabel:"Supplies ready",before:"0 loops",after:c.castLoops+" loops to cast on",do:hand+"\n\nSupplies: "+s.needleMm+" mm needle"+(s.type==="sock"&&s.needleMm===5?" (repaired fragile bamboo circular — knit gently)":"")+", "+YARN_GAUGE[s.yarnWeight].label.toLowerCase()+" yarn, "+s.strands+" strand"+(s.strands>1?"s held together as ONE stitch":"")+", scissors, tape measure, tapestry needle, sewing needle + thread"+(s.closure?", 1 bigger button":"")+".\n\nPull out a "+c.tailInches+"-inch tail. That exact tail is consumed by the long-tail cast-on; about 6 inches should remain to weave in. No safety-pin markers.",look:"Tail measured, yarn and needle in your saved hand setup, nothing else competing for your brain.",checkpoint:"Finished target: "+fmtIn(c.finishedLength)+" in relaxed. Cast-on should measure about "+c.relaxedWidth+" in relaxed and "+c.stretchedWidth+" in gently stretched.",howto:"caston"});
+ steps.push({id:"cast",stage:"cast",title:"Cast on "+c.castLoops+" loops",doneLabel:"Cast on "+c.castLoops+" done",before:"1 slip knot",after:c.castLoops+" loops",do:hand+"\n\nMake a slip knot — that counts as loop #1. Long-tail cast on until touch-count is exactly "+c.castLoops+". Count by touching in groups of 10. Cast-on is setup, not Row 1.",look:c.castLoops+" even loops that slide on the needle; about "+c.relaxedWidth+" in relaxed, "+c.stretchedWidth+" in stretched.",checkpoint:"Touch-count = "+c.castLoops+" before Row 1. If not, fix now while it is cheap.",howto:"caston",rowAfter:0,loopsAfter:c.castLoops});
+ const bodyRows=Math.max(1,c.bodyRows||1);
+ for(let row=1;row<=bodyRows;row++){
+  const isSockDec=s.type==="sock"&&row===6;
+  const loopsBefore=s.type==="sock"&&row<=6?c.castLoops:c.bodyLoops;
+  const loopsAfter=isSockDec?c.bodyLoops:loopsBefore;
+  const repeats=s.stitch==="rib"?Math.round(loopsBefore/4):0;
+  let doText,look="Rib columns lining up: two smooth knit columns, two bumpy purl columns.",cp="Touch-count at row end = "+loopsAfter+". Tally only after count matches.";
+  if(isSockDec){doText="Row 6 decrease, "+c.castLoops+" → "+c.bodyLoops+".\n\n"+row6Text(c)+"\n\nYarn moves BETWEEN needle tips on every knit/purl switch, never over.";look="Slightly narrower than cuff, on purpose. One single knit column in each chunk where the decrease happened.";cp="Touch-count exactly "+c.bodyLoops+". If 37+, rescue before Row 7.";}
+  else if(s.stitch==="rib"){doText="Row "+row+": "+ribSeq(repeats)+".\n\nSpell every stitch: knit 1, knit 2, purl 1, purl 2. There is no extra third stitch after a pair. Yarn BETWEEN tips when switching, never over.";}
+  else if(s.stitch==="garter"){doText="Row "+row+": knit every stitch, counting knit 1, knit 2, knit 3… to "+loopsBefore+". Strands held together count as one stitch.";look="Bumpy garter ridges; every loop shows all strands.";}
+  else{doText="Row "+row+": "+(row%2?"knit every stitch":"purl every stitch")+", counting each stitch to "+loopsBefore+".";look="Smooth side and bumpy side alternating.";}
+  if(row===3)cp+=" Early size checkpoint: lay flat, smooth gently, NOT pulled; measure width relaxed, then gently stretched. Expected about "+c.relaxedWidth+" in relaxed / "+c.stretchedWidth+" in stretched. Tell chat “3 rows, height inches, "+loopsAfter+" loops” or tap Checkpoint.";
+  if(s.type==="sock"&&row===20)cp+=" Checkpoint: about 4 in relaxed at 20 rows means about 38 rows remain to 11½ in. Measure relaxed = laid flat, smoothed, NOT pulled.";
+  if(s.type==="sock"&&row===40)cp+=" Checkpoint: about 8 in relaxed. Still "+c.bodyLoops+" loops.";
+  if(row===bodyRows-2&&bodyRows>8)cp+=" Almost there: measure relaxed now so the last rows are judged by height, not hope.";
+  if(row===bodyRows)cp+=" HEIGHT GATE before shaping/finishing: lay flat, smooth gently, NOT pulled at all. Target "+fmtIn(c.bodyLength)+" in relaxed"+(s.type==="sock"?" (60 rows expected for Dyane's sock; under 11¼ in = add rows, do not start toe)":"")+". A tiny pull does not count.";
+  steps.push({id:"row-"+row,stage:"body",row:row,title:(isSockDec?"Row 6 — decrease to "+c.bodyLoops:"Row "+row+" — "+(s.stitch==="rib"?ribSeq(repeats):c.sequence)),doneLabel:"Row "+row+" done",before:loopsBefore+" loops",after:loopsAfter+" loops",do:doText,look:look,checkpoint:cp,howto:isSockDec?"k2tog":s.stitch==="rib"?"between":"knit",rowAfter:row,loopsAfter:loopsAfter});
+ }
+ (c.shaping||[]).forEach((sh,i)=>{
+  steps.push({id:"shape-"+(i+1),stage:"shaping",row:bodyRows+i+1,title:(s.type==="sock"?"Toe row "+(i+1):"Shaping row "+(i+1))+" — "+sh.from+" → "+sh.to+" loops",doneLabel:(s.type==="sock"?"Toe row ":"Shaping row ")+(i+1)+" done",before:sh.from+" loops",after:sh.to+" loops",do:(s.type==="sock"?"All-knit toe row. ":"")+"Repeat this chunk "+sh.decreases+" times: "+sh.text.split("; then ")[0]+".\n\nKnit 2 together uses 2 loops and makes 1. Count after each repeat; touch-count at row end.",look:"End narrowing evenly; no giant holes.",checkpoint:"Touch-count exactly "+sh.to+" before next shaping row.",howto:"k2tog",rowAfter:bodyRows+i+1,loopsAfter:sh.to});
+ });
+ if(s.type==="sock"){
+  steps.push({id:"gather",stage:"finish",title:"Gather toe closed — 24-inch tail",doneLabel:"Toe gathered",before:(c.shaping.length?c.shaping[c.shaping.length-1].to:c.bodyLoops)+" loops",after:"Toe closed",do:"Cut working yarn leaving exactly about 24 inches — this tail also seams the side. Thread tapestry needle. Slide needle through every remaining loop, slide knitting needle out, pull gently until toe gathers closed like a drawstring. Push needle through center to inside and make 2–3 small locking stitches. Do not cut the tail short.",look:"Closed rounded toe, no hole, long tail attached.",checkpoint:"Gentle tug: toe stays closed.",howto:"gather"});
+  steps.push({id:"seam",stage:"finish",title:"Whipstitch seam — STOP 2 inches from top",doneLabel:"Seam done, stopped 2 in from top",before:"Inside-out",after:"Seam ridge inside after turning",do:"Fold lengthwise INSIDE-OUT, long edges together, cuff edges level. With the 24-inch tail, whipstitch from toe toward cuff: needle front → through both layers → out back → wrap around edge; move about ¼ inch toward cuff each stitch. STOP exactly 2 inches from the top. Knot securely at bottom of cuff opening so seam cannot unpick downward.",look:"Sock shape with top 2 inches still open as two flaps.",checkpoint:"Measure opening: 2 inches. Seam ridge is on inside-out side now and will be inside when worn.",howto:"seam"});
+  steps.push({id:"turn",stage:"finish",title:"Turn right-side out + fit check",doneLabel:"Turned + fit checked",before:"Inside-out",after:"Right-side out",do:"Turn sock RIGHT-SIDE OUT. Seam ridge inside. Try on or compare with recipient foot: finished relaxed target about "+fmtIn(c.finishedLength)+" in; toes need room without max stretch. Barely fitting a smaller foot at full stretch means too short for the recipient — stop and rescue before button.",look:"Beautiful rib outside, cuff flaps overlap about 1 inch.",checkpoint:"Relaxed length and toe room checked before button.",howto:"seam"});
+  if(s.closure){
+   steps.push({id:"button",stage:"finish",title:"Sew 1 bigger button — purple thread",doneLabel:"Button sewn",before:"Right-side out",after:"Button outside underneath flap",do:"Sock RIGHT-SIDE OUT. Overlap cuff flaps about 1 inch, tightest comfortable. Button on OUTSIDE of underneath flap, about ½ inch below top edge and ½ inch in from opening edge. Cut 18 inches purple sewing thread, fold doubled, knot ends. Needle inside→out at button spot, up through one hole, down diagonal hole, through fabric; alternate holes for 5–6 passes. Wrap thread 3–4 times under button to make a little stem, knot inside, trim thread.",look:"Firm bigger button with purple X and slight lift; knots hidden inside.",checkpoint:"Button does not wobble; loop can slide under it.",howto:"button"});
+   steps.push({id:"loop-short",stage:"finish",title:"Short loop = tightest comfortable",doneLabel:"Short loop tested",before:"Button sewn",after:"Tightest setting holds",do:"Use leftover seam tail if it reaches top flap plus 3–4 inches to secure; otherwise cut 12 inches matching yarn. Thread tapestry needle. Inside top flap → out edge at button height, form loop that reaches over button and sits under it, back into edge ¼ inch below. Repeat same path so loop is doubled. Knot/weave ends inside flap. Test over button and tug gently.",look:"Short loop holds snugly, not slipping off, not straining.",checkpoint:"If slips off = too long. If cannot reach = too short. Adjust before final weaving.",howto:"loops"});
+   steps.push({id:"loop-long",stage:"finish",title:"Long loop = about ½ inch looser",doneLabel:"Long loop tested",before:"Short loop holds",after:"Looser setting holds",do:"Same exact loop steps right below short loop, but make loop about ½ inch longer before pushing needle back in. Double it, knot/weave ends inside, test over button. It should hold but sit looser than short loop.",look:"Two loops: short tightest, long looser.",checkpoint:"Both loops button and unbutton without fighting.",howto:"loops"});
+  }
+  steps.push({id:"tails",stage:"finish",title:"Weave tails + tack loose loop",doneLabel:"Tails secure",before:"Loose tails",after:"Clean inside",do:"Weave each tail inside seam/fabric 3–4 stitches one direction, then back the other way; trim only after secure. Any messy loose edge loop: do NOT cut it. Tack it flat inside with sewing thread. Check inside with your hand for scratchy knots.",look:"Clean inside, no waving tails, loose loop flat.",checkpoint:"No tail pulls out with gentle tug.",howto:"seam"});
+ }else if(s.type==="hat"){
+  steps.push({id:"gather",stage:"finish",title:"Gather crown closed",doneLabel:"Crown gathered",before:(c.shaping.length?c.shaping[c.shaping.length-1].to:c.bodyLoops)+" loops",after:"Crown closed",do:"Cut yarn leaving 30-inch tail. Thread tapestry needle through every loop, remove knitting needle, pull gently closed, stitch center 2–3 times to lock.",look:"Closed rounded crown, no hole.",checkpoint:"Gentle tug stays closed.",howto:"gather"});
+  steps.push({id:"seam",stage:"finish",title:"Seam back inside-out",doneLabel:"Back seam done",before:"Inside-out",after:"Seam at back",do:"Fold INSIDE-OUT, edges top-to-top/bottom-to-bottom. Whipstitch crown to brim catching one edge loop each side. Turn RIGHT-SIDE OUT; seam ridge inside at back.",look:"Hat shape, seam reasonably flat.",checkpoint:"Try on: fits and stays on when nodding.",howto:"seam"});
+  steps.push({id:"tails",stage:"finish",title:"Weave tails + brim",doneLabel:"Hat finished",before:"Loose tails",after:"Clean inside",do:"Weave tails inside both directions, trim after secure. Tack any loose loop flat inside, never cut. Fold brim up or wear slouchy.",look:"Finished hat.",checkpoint:"No scratchy knots inside.",howto:"seam"});
+ }else if(s.type==="cozy"){
+  steps.push({id:"bindoff",stage:"finish",title:"Bind off loosely",doneLabel:"Bound off",before:c.bodyLoops+" loops",after:"0 loops",do:"Knit 2, lift first over second and off. Knit 1, lift over. Repeat loosely across. Last loop: cut 12-inch tail, pull through, snug gently.",look:"Stretchy chain edge, not puckered.",checkpoint:"Wrap test around mug/can with gentle stretch.",howto:"bindoff"});
+  steps.push({id:"buttons",stage:"finish",title:"Sew 2 smaller buttons side-by-side",doneLabel:"Buttons sewn",before:"Band flat",after:"Adjustable buttons",do:"Buttons side-by-side horizontally near one short end, on outside. Button closer to seam/edge changes circumference: nearer loop = looser, farther = tighter. Sew each 5–6 passes with doubled thread, wrap under button, knot inside.",look:"Two firm buttons in a horizontal row.",checkpoint:"Tug test solid.",howto:"button"});
+  steps.push({id:"loop",stage:"finish",title:"Yarn loop opposite buttons",doneLabel:"Loop hooks both buttons",before:"Buttons sewn",after:"Adjustable cozy",do:"Opposite short end: anchor yarn inside, form loop about 1 inch, back into edge ¼ inch away, repeat doubled, knot/weave inside. Test over both buttons.",look:"Loop hooks nearer and farther button.",checkpoint:"Fits mug/can snugly on at least one setting.",howto:"loops"});
+  steps.push({id:"tails",stage:"finish",title:"Weave tails + tack stray loop",doneLabel:"Cozy finished",before:"Loose tails",after:"Clean inside",do:"Weave tails inside both directions. Random loop sticking out: redistribute slack or tack flat inside with thread. Do not cut.",look:"Finished adjustable cozy.",checkpoint:"No loose tails inside.",howto:"seam"});
+ }else{
+  steps.push({id:"bindoff",stage:"finish",title:"Bind off loosely",doneLabel:"Bound off",before:c.bodyLoops+" loops",after:"0 loops",do:"Knit 2, lift first over second and off; knit 1, lift over; repeat loosely. Last loop pull tail through.",look:"Stretchy finished edge.",checkpoint:"Measure relaxed finished size.",howto:"bindoff"});
+  steps.push({id:"tails",stage:"finish",title:"Weave tails + lay flat",doneLabel:"Finished",before:"Loose tails",after:"Clean finish",do:"Weave tails inside both directions, trim after secure, tack loose loops flat never cut. Lay flat smoothed, not pulled, to shape.",look:"Finished rectangle at target size.",checkpoint:"Relaxed measurements match plan.",howto:"seam"});
+ }
+ steps.push({id:"done",stage:"done",title:"Finished 🎉",doneLabel:"Finished",before:"Complete",after:"Complete",do:s.type==="sock"?"Sock complete. Make the matching sock with the same exact numbers, or celebrate the pair if both are done.":"Complete. Park it, gift it, or start the next project in one sentence.",look:"Finished work.",checkpoint:"Photo for future-you if you want.",howto:"seam"});
+ return steps;
+}
+function ensurePlanProgress(plan,keepStep){
+ if(!plan||!plan.calc||!plan.calc.spec)return plan;
+ const steps=planSteps(plan);let pr=plan.progress||(plan.progress={stage:"cast",row:0,loops:plan.calc.castLoops,shapingIndex:0,history:[]});
+ if(!Array.isArray(pr.history))pr.history=[];
+ if(!Number.isInteger(pr.stepIndex)||keepStep){
+  if(pr.stage==="done")pr.stepIndex=steps.length-1;
+  else if(pr.stage==="finish")pr.stepIndex=steps.findIndex(x=>x.stage==="finish");
+  else if(pr.stage==="shaping")pr.stepIndex=steps.findIndex(x=>x.id==="shape-"+((pr.shapingIndex||0)+1));
+  else if(pr.stage==="body")pr.stepIndex=steps.findIndex(x=>x.id==="row-"+Math.min((pr.row||0)+1,plan.calc.bodyRows));
+  else pr.stepIndex=0;
+  if(pr.stepIndex<0)pr.stepIndex=0;
+ }
+ pr.stepIndex=Math.max(0,Math.min(steps.length-1,pr.stepIndex));
+ const step=steps[pr.stepIndex];
+ pr.stage=step.stage;
+ if(step.rowAfter!==undefined&&pr.stepIndex>0){/* row/loops represent completed work before current step */}
+ if(step.id==="setup"||step.id==="cast"){pr.row=0;pr.loops=plan.calc.castLoops;}
+ else if(step.stage==="body"){pr.row=Math.max(0,(step.row||1)-1);pr.loops=parseInt(step.before,10)||pr.loops;}
+ else if(step.stage==="shaping"){pr.row=plan.calc.bodyRows+(parseInt(step.id.split("-")[1],10)-1);pr.loops=parseInt(step.before,10)||pr.loops;pr.shapingIndex=parseInt(step.id.split("-")[1],10)-1;}
+ else if(step.stage==="finish"||step.stage==="done"){pr.row=plan.calc.totalRows;pr.loops=parseInt(step.before,10)||pr.loops;}
+ return plan;
+}
+function currentStep(plan){ensurePlanProgress(plan);return planSteps(plan)[plan.progress.stepIndex];}
+function nextStepText(plan){if(!plan)return "";const st=currentStep(plan);return st.title+" — "+st.do.split("\n")[0];}
+function stepChatText(plan){const st=currentStep(plan);return planTitle(plan)+" · Step "+(plan.progress.stepIndex+1)+" of "+planSteps(plan).length+"\n"+st.title+"\n"+st.do+"\nCount: "+st.before+" → "+st.after+"\nCheckpoint: "+st.checkpoint;}
+function exactStepHTML(plan,compact){
+ const st=currentStep(plan),total=planSteps(plan).length;
+ return `<div class="look" style="text-align:left"><b>Exact next tiny step ${plan.progress.stepIndex+1} of ${total}: ${esc(st.title)}</b><br>${esc(st.do).replace(/\n/g,"<br>")}<br><b>Count:</b> ${esc(st.before)} → ${esc(st.after)}<br><b>👀 Looks like:</b> ${esc(st.look)}<br><b>✓ Checkpoint:</b> ${esc(st.checkpoint)}<br><button class="linkbtn" data-v5="howto" data-id="${esc(st.howto||"between")}">👀 Show me how</button> <button class="linkbtn" data-v5="checkpoint">📏 Checkpoint</button> <button class="linkbtn" data-v5="rescue">🛟 Something's wrong</button></div>`;
+}
+function advancePlan(plan){
+ ensurePlanProgress(plan);const steps=planSteps(plan),pr=plan.progress;
+ if(pr.stepIndex>=steps.length-1){toast("Already finished 🎉 Start the matching piece or a new project.");return false;}
+ pr.history.push(JSON.parse(JSON.stringify({stage:pr.stage,row:pr.row,loops:pr.loops,shapingIndex:pr.shapingIndex||0,stepIndex:pr.stepIndex,height:pr.height||""})));
+ pr.stepIndex++;pr.parkedAt=null;plan.updatedAt=Date.now();ensurePlanProgress(plan);
+ const st=steps[pr.stepIndex];
+ if(st.stage==="body"&&st.row)pr.height=+(Math.max(0,(st.row-1))/Math.max(1,plan.calc.gauge.rowsPerIn)).toFixed(1);
+ if(!save())toast("⚠️ Step advanced on screen but storage is full — export backup/remove photo.");
+ else toast("Done ✓ Next: "+st.title);
+ voiceFeedback(st.stage==="finish"||st.stage==="done");
+ if(voiceMode()!=="off")speak(st.title+". "+st.do.split("\n")[0],"next");
+ return true;
+}
+function undoPlan(plan){
+ if(!plan)return false;ensurePlanProgress(plan);const pr=plan.progress;
+ if(!pr.history||!pr.history.length)return false;
+ const prev=pr.history.pop();Object.assign(pr,prev);ensurePlanProgress(plan);plan.updatedAt=Date.now();save();return true;
+}
+function acceptCheckpoint(goPlayer){
+ const a=adaptiveState(),plan=activeAdaptivePlan(),cp=a.checkpoint;
+ if(!plan||!cp){toast("No checkpoint to accept yet.");return false;}
+ plan.acceptedBodyRows=cp.projectedTotalRows;plan.calc.bodyRows=cp.projectedTotalRows;plan.calc.totalRows=cp.projectedTotalRows+plan.calc.shaping.length;
+ plan.progress.row=cp.rows;plan.progress.loops=cp.loops;plan.progress.height=cp.height;plan.progress.stage="body";
+ plan.progress.history=plan.progress.history||[];plan.progress.history.push({stage:"body",row:cp.rows,loops:cp.loops,stepIndex:plan.progress.stepIndex,height:cp.height,checkpointUndo:true});
+ const steps=planSteps(plan);let idx=steps.findIndex(x=>x.id==="row-"+Math.min(cp.rows+1,plan.calc.bodyRows));if(cp.rows>=plan.calc.bodyRows)idx=steps.findIndex(x=>x.stage==="shaping"||x.stage==="finish");
+ plan.progress.stepIndex=Math.max(0,idx);a.checkpointPending=false;ensurePlanProgress(plan);save();
+ toast("Checkpoint applied: about "+cp.remainingRows+" rows remain 📏");
+ if(goPlayer)go("adaptive-player");else render();
+ return true;
+}
+function checkpointCalc(plan,input){
+ const rows=clampN(input.rows,0,1000,0),height=clampN(input.height,0,200,0),loops=clampN(input.loops,0,1000,plan.bodyLoops);
+ const rowsPerIn=rows>0&&height>0?rows/height:plan.gauge.rowsPerIn;
+ const remainingInches=Math.max(0,plan.bodyLength-height),remainingRows=Math.ceil(remainingInches*rowsPerIn),projectedTotalRows=rows+remainingRows;
+ const widthRelaxed=parseFloat(input.widthRelaxed),widthStretched=parseFloat(input.widthStretched);
+ const stsPerIn=!isNaN(widthRelaxed)&&widthRelaxed>0?loops/widthRelaxed:plan.gauge.stsPerIn;
+ let fitWarning="";
+ if(plan.spec.type==="sock"&&height>0&&height<plan.bodyLength-0.25&&(rows>=plan.bodyRows||remainingRows===0))fitWarning="Too short if toe starts now: "+height+" in relaxed vs "+fmtIn(plan.bodyLength)+" in target. Add rows first.";
+ else if(!isNaN(widthStretched)&&widthStretched<plan.targetCirc)fitWarning="Stretched width "+widthStretched+" in may not reach target "+plan.targetCirc+" in comfortably. Check fit before shaping/seaming.";
+ const expectedLoops=(plan.spec.type==="sock"&&rows<6)?plan.castLoops:plan.bodyLoops;
+ return {rows:rows,height:height,loops:loops,rowsPerIn:+rowsPerIn.toFixed(2),stsPerIn:+stsPerIn.toFixed(2),remainingInches:+remainingInches.toFixed(1),remainingRows:remainingRows,projectedTotalRows:projectedTotalRows,oldBodyRows:plan.bodyRows,fitWarning:fitWarning,loopWarning:loops!==expectedLoops?("Loop count is "+loops+", expected "+expectedLoops+" at this stage. Rescue before more rows."):""};
+}
+function rescueCalc(expected,actual,stage){
+ expected=parseInt(expected,10);actual=parseInt(actual,10);stage=stage||"body";
+ if(isNaN(expected)||isNaN(actual))return {title:"Count first",body:"Stop, do not pull or cut. Touch-count loops on needle; your touch-count wins. Tell me expected and actual."};
+ const diff=actual-expected;
+ if(diff===0)return {title:"Count matches ✓",body:"Exactly "+expected+" loops. Keep going. Loose edge loop? Tack flat inside later, do not cut."};
+ if(diff>0){
+  if(stage==="ungather"||stage==="seam")return {title:diff+" extra after ungather/seam",body:"Stop. Do not knit, pull, or cut. Extras are probably seam/gather yarn. Lay row flat, photo whole row including BOTH ends. Real loops connect into fabric columns; seam loops lead to seam tail. Only slide off loops clearly leading to seam yarn, then touch-count back to "+expected+"."};
+  return {title:diff+" extra loop"+(diff>1?"s":""),body:"Save the work, exact fix next row: work pattern until the last knit pair before a purl pair, knit 2 together there; repeat "+diff+" time"+(diff>1?"s":"")+" spread across row. "+actual+" → "+expected+". Cause is usually yarn OVER needle switching knit/purl; move yarn BETWEEN tips. Touch-count row end = "+expected+"."};
+ }
+ const missing=Math.abs(diff);
+ return {title:missing+" loop"+(missing>1?"s":"")+" missing",body:"Stop and look for dropped loop/ladder below needle. Secure it with scrap yarn, no safety pins. If running downward, photo whole row both ends before knitting. If fabric sound and no drop running, add "+missing+" across next row: knit into front then back of a knit stitch (makes 2 from 1), spread out. "+actual+" → "+expected+". Touch-count row end."};
+}
+function parseRescueText(text,plan){
+ const raw=String(text||"").replace(/½/g,".5").replace(/¼/g,".25");
+ const t=" "+raw.toLowerCase().replace(/['’]/g,"")+" ";
+ const st=plan?currentStep(plan):null;
+ const expectedDefault=st?parseInt(st.before,10):36;
+ let m=raw.match(/(\d+)\s*loops?\D{0,24}?(?:was|expected|should be|instead of)\s*(\d+)/i)||raw.match(/expected\s*(\d+)\D{0,24}?actual\s*(\d+)/i)||raw.match(/(?:i have|got|count(?:ed)?)\s*(\d+)\s*loops?/i);
+ if(m&&(/loop|expected|actual/.test(t))){
+  let actual,expected;
+  if(/expected/i.test(raw)){expected=m[1];actual=m[2];}else if(m[2]){actual=m[1];expected=m[2];}else{actual=m[1];expected=expectedDefault;}
+  const stage=/ungather|seam|gather|toe|crown/.test(t)?"ungather":"body";
+  const r=rescueCalc(expected,actual,stage);return "Okay, breathe. 💛 "+r.title+"\n"+r.body;
+ }
+ if(/\b(extra|too many|one more|surprise loop|yarn over)\b/.test(t)){const r=rescueCalc(expectedDefault,expectedDefault+1,"body");return "Okay, breathe. 💛 "+r.title+"\n"+r.body;}
+ if(/\b(missing|too few|lost a stitch|dropped|drop stitch)\b/.test(t)){const r=rescueCalc(expectedDefault,expectedDefault-1,"body");return "Okay, breathe. 💛 "+r.title+"\n"+r.body+"\nDropped loop: scrap yarn through it first so it cannot run.";}
+ if(/\b(loose edge|messy loop|loop sticking|random loop)\b/.test(t))return "Do not cut it. 💛 Redistribute slack into neighboring stitches if you can; otherwise tack it flat on the INSIDE with sewing thread after turning/seaming. It will hide inside.";
+ if(/\b(too short|shorter|barely fits|squished|toes squished)\b/.test(t))return "Stop before toe/button. 💛 Judge relaxed, laid flat/smoothed/NOT pulled. Barely fitting a smaller foot at full stretch means too short for recipient. Tell me rows, relaxed inches, loops and I will calculate added rows. Save-the-work beats restarting.";
+ if(/\b(too long|longer than|floppy)\b/.test(t))return "Measure relaxed, laid flat/smoothed/NOT pulled, before undoing. 💛 Tell me rows, relaxed inches, loops; I will calculate whether to stop now, undo a few rows, or let cuff/button absorb it.";
+ if(/\b(lost count|dont know.*row|don't know.*row|what row)\b/.test(t))return plan?("Your saved place: "+stepChatText(plan)+"\nTouch-count loops and measure relaxed height; tell me both and I will reconcile them."):"Touch-count loops and measure relaxed height; tell me both.";
+ if(/\b(how do i|how to)\b/.test(t)){
+  if(/purl/.test(t))return "Purl: yarn in FRONT between tips, empty needle into first loop back-to-front over full needle, wrap yarn, pull new loop toward you, slide old loop off. Your setup: "+HAND_TEXT[state.settings.hand];
+  if(/knit 2 together|decrease|k2tog/.test(t))return "Knit 2 together uses 2 loops, makes 1: empty needle through next TWO loops at once, knit as one. Count drops by 1.";
+  if(/button/.test(t))return "Button: right-side out, overlap flaps 1 in, bigger button outside underneath flap ½ in below top/½ in in, doubled purple thread, 5–6 passes alternating holes, wrap under button, knot inside.";
+  if(/loop/.test(t))return "Loop: inside top flap out edge at button height, form loop over button, back in ¼ in below, repeat doubled, knot/weave inside. Short=tightest, long=½ in looser.";
+  if(/seam|whipstitch/.test(t))return "Seam inside-out: whipstitch front→through both layers→out back→wrap edge, move ¼ in, STOP 2 in from top for sock cuff. Turn right-side out, ridge inside.";
+  if(/cast on|tail/.test(t))return plan?stepChatText(plan):"Tell me project/size/yarn/needle and I will calculate tail and cast-on.";
+ }
+ if(/\b(yarn.*(running out|short|enough)|enough yarn)\b/.test(t)&&plan)return "Yarn check for whole "+(plan.calc.setCount>1?"pair":"piece")+": estimate "+plan.calc.yardsSet+" yd. Tell me yards/grams/balls you have; if short, plan matching contrast cuff/toe on BOTH pieces now.";
+ if(/\b(something|wrong|mistake|oops|stuck)\b/.test(t))return "No unraveling, no cutting. 💛 Plain words work: extra loop, missing loop, dropped stitch, loose edge, too short, too long, lost count. Add touch-count if you have it.";
+ return null;
+}
+function loadSock2Example(){
+ const a=adaptiveState();
+ const existing=a.plans.find(x=>x.calc&&x.calc.spec&&x.calc.spec.type==="sock"&&x.calc.spec.who==="Steve's mom"&&x.progress&&x.progress.stage!=="done");
+ if(existing){a.activePlanId=existing.id;ensurePlanProgress(existing);save();go("adaptive-player");toast("Sock 2 already here — kept your place 🧦");return existing;}
+ const spec=Object.assign(adaptiveDefaults("sock"),{who:"Steve's mom",sizeValue:8,sizeLabel:"Women's shoe size 8",yarnWeight:"worsted",needleMm:5,strands:1,stitch:"rib",fit:"regular",hand:"left",closure:true});
+ const plan=saveAdaptivePlan(spec,{stage:"cast",row:0,loops:40,shapingIndex:0,history:[],stepIndex:0});
+ plan.note="Sock 2 to match sock 1: teal variegated worsted, repaired fragile 5 mm bamboo circular, 36-in tail, cast 40, row 6 to 36, 60 rows/11½ in relaxed, toe 36→30→24→18→12, bigger button purple thread, short/long loops.";
+ ensurePlanProgress(plan);save();go("adaptive-player");toast("Sock 2 loaded at cast-on 🧦 Exact numbers, no stale row 20.");
+ return plan;
+}
+function normalizePlansV5(){
+ if(plansNormalizedV5)return;plansNormalizedV5=true;
+ const a=adaptiveState();
+ (a.plans||[]).forEach(plan=>{
+  if(!plan||!plan.calc||!plan.calc.spec)return;
+  const staleSeed=plan.note&&/Current restart: 20 rows/.test(plan.note)&&plan.progress&&plan.progress.row===20&&(!plan.progress.history||!plan.progress.history.length);
+  if(staleSeed){plan.progress={stage:"cast",row:0,loops:40,shapingIndex:0,history:[],stepIndex:0};plan.note="Sock 2 to match sock 1: teal variegated worsted, repaired fragile 5 mm bamboo circular, 36-in tail, cast 40, row 6 to 36, 60 rows/11½ in relaxed, toe 36→30→24→18→12, bigger button purple thread, short/long loops.";}
+  const oldBody=plan.calc.bodyRows;
+  plan.calc=calcPlan(plan.calc.spec);
+  if(plan.acceptedBodyRows){plan.calc.bodyRows=plan.acceptedBodyRows;plan.calc.totalRows=plan.acceptedBodyRows+plan.calc.shaping.length;}
+  else if(oldBody&&oldBody!==48&&plan.progress&&plan.progress.history&&plan.progress.history.length){plan.calc.bodyRows=oldBody;plan.calc.totalRows=oldBody+plan.calc.shaping.length;}
+  ensurePlanProgress(plan);
+ });
+ if(a.activePlanId&&!a.plans.some(x=>x.id===a.activePlanId))a.activePlanId=a.plans[0]?a.plans[0].id:null;
+ save();
+}
+function ensureExampleV4(){
+ normalizePlansV5();
+ const a=adaptiveState(),ch=chatState();
+ if(!a.plans.length&&!ch.seededV4){ch.seededV4=true;loadSock2Example();state.view="home";save();}
+}
+function exampleSock(){const p=blankProject();Object.assign(p,{name:"Steve's mom sock 2",who:"Steve's mom — women's size 8",yarn:"Teal variegated worsted",needle:"Repaired fragile 5 mm bamboo circular — knit gently",strands:1,targetLoops:36,targetRows:60,targetInches:11.5,currentRow:0,currentLoops:40,currentHeight:"",nextStep:"Sock 2: 36-in tail, cast 40 slip knot=#1, rows1–5 rib ×10, row6 decrease to 36, knit 1 knit 2 purl 1 purl 2 ×9 to 60 rows/11½ in relaxed NOT pulled, toe 36→30→24→18→12, 24-in gather tail, seam stop 2 in from top, bigger button purple thread, short/long loops. No safety-pin markers.",status:"Not started"});return p;}
+function plansHTML(){
+ const a=adaptiveState();if(!a.plans.length)return "";
+ return `<div class="look"><b>Your plans</b><br>${a.plans.map(x=>{ensurePlanProgress(x);return esc(planTitle(x))+" · "+esc(currentStep(x).title)+" <button class=\"linkbtn\" data-v5=\"plan-open\" data-id=\""+x.id+"\">Open</button> <button class=\"linkbtn\" data-v5=\"plan-delete\" data-id=\""+x.id+"\">Delete</button>";}).join("<br>")}</div>`;
+}
+/* stitch session linked to plan step */
+function parseCustom(seq){
+ const out=[];const tokens=String(seq||"").toUpperCase().replace(/,/g," ").split(/\s+/).filter(Boolean);
+ for(const t of tokens){const m=t.match(/^([KPD])(\d*)$/);if(!m)continue;const n=Math.min(50,parseInt(m[2]||"1",10));for(let i=0;i<n;i++)out.push(m[1]==="K"?"knit":m[1]==="P"?"purl":"decrease");}
+ return out.length?out:["knit"];
+}
+function stitchLabel(sess,idx){
+ const seq=stitchSequence(sess),type=seq[idx];
+ if(type==="decrease")return {type,text:"Knit 2 together",repeat:1,repeats:1};
+ if(sess.preset==="ribbing"){const pos=idx%4;return {type,text:(type==="knit"?"Knit ":"Purl ")+((pos%2)+1),repeat:Math.floor(idx/4)+1,repeats:Math.ceil(seq.length/4)};}
+ let run=1;for(let i=idx-1;i>=0&&seq[i]===type;i--)run++;
+ return {type,text:(type==="knit"?"Knit ":"Purl ")+run,repeat:1,repeats:1};
+}
+function stitchTokensForStep(plan,st){
+ const c=plan.calc;
+ if(st.stage==="body"&&st.id!=="row-6"&&c.spec.stitch==="rib")return {preset:"ribbing",custom:"K2 P2",loops:parseInt(st.before,10)};
+ if(st.id==="row-6")return {preset:"custom",custom:"K2 P2 K2 P2 D P2 ".repeat(4).trim(),loops:40};
+ if(st.stage==="shaping"){const sh=c.shaping[parseInt(st.id.split("-")[1],10)-1];const plain=(sh.from-sh.decreases*2)/sh.decreases;return {preset:"custom",custom:("K"+plain+" D ").repeat(sh.decreases).trim(),loops:sh.from};}
+ if(c.spec.stitch==="garter")return {preset:"knit",custom:"K1",loops:parseInt(st.before,10)||c.bodyLoops};
+ return {preset:"custom",custom:"K"+(parseInt(st.before,10)||c.bodyLoops),loops:parseInt(st.before,10)||c.bodyLoops};
+}
+function syncAdaptiveStitch(plan){
+ ensurePlanProgress(plan);const st=currentStep(plan),tok=stitchTokensForStep(plan,st),prev=state.stitch;
+ const same=prev&&prev.planId===plan.id&&prev.stepIndex===plan.progress.stepIndex;
+ state.stitch={projectId:null,planId:plan.id,stepIndex:plan.progress.stepIndex,projectName:planTitle(plan)+" — "+st.title,preset:tok.preset,custom:tok.custom,loops:tok.loops,row:st.row||((plan.progress.row||0)+1),index:same?Math.min(prev.index||0,Math.max(0,tok.loops-1)):0,parkedAt:null,checkpoint:same?!!prev.checkpoint:false,lastCommand:""};
+}
+function stitchAdvance(){
+ const s=ensureStitch(),seq=stitchSequence(s);s.checkpoint=false;
+ if(s.index<seq.length-1){s.index++;}
+ else{
+  s.index=0;s.checkpoint=true;
+  if(s.planId){const plan=adaptiveState().plans.find(x=>x.id===s.planId);if(plan&&plan.progress.stepIndex===s.stepIndex){advancePlan(plan);syncAdaptiveStitch(plan);state.stitch.checkpoint=true;}}
+  else{s.row++;}
+ }
+ s.parkedAt=null;syncStitchProject();save();
+}
+function stitchUndo(){
+ const s=ensureStitch(),seq=stitchSequence(s);s.checkpoint=false;
+ if(s.index>0)s.index--;
+ else if(s.planId){const plan=adaptiveState().plans.find(x=>x.id===s.planId);if(plan&&undoPlan(plan)){syncAdaptiveStitch(plan);const ns=stitchSequence(state.stitch);state.stitch.index=Math.max(0,ns.length-1);}}
+ else if(s.row>1){s.row--;s.index=seq.length-1;}
+ syncStitchProject();save();
+}
+function backupSummary(s){
+ const plans=s.adaptive&&Array.isArray(s.adaptive.plans)?s.adaptive.plans:[];
+ const active=plans.find(x=>x.id===(s.adaptive&&s.adaptive.activePlanId))||plans[0];
+ return `${(s.realProjects||[]).length} real project(s), ${plans.length} adaptive plan(s)${active?", active place: "+planTitle(active)+" row "+((active.progress||{}).row||0):""}, ${(s.chat&&s.chat.messages||[]).length} chat message(s), settings ${s.settings&&s.settings.hand?s.settings.hand+"-handed":"included"}${s.stitch?", stitch place row "+s.stitch.row:""}.`;
+}
+if(!HOWTOS.some(x=>x.id==="gather"))HOWTOS.push(
+ {id:"gather",title:"Gather toe/crown closed",diagram:"seam",steps:["Cut tail length your step says (sock toe: 24 inches, it also seams).","Thread tapestry needle through every remaining loop.","Slide knitting needle out, pull gently closed like drawstring.","Push needle through center inside, 2–3 locking stitches."],right:"Closed rounded end, no hole, long tail attached.",mistake:"Cutting tail too short before seaming.",hand:"Same both hands."},
+ {id:"button",title:"Sew button on chunky yarn",diagram:"seam",steps:["Right-side out, overlap flaps 1 inch.","Bigger button outside underneath flap, ½ inch below top, ½ inch in.","18 inches thread doubled/knot. Inside→out, up one hole, down diagonal, through fabric; alternate holes 5–6 passes.","Wrap thread under button 3–4 times, knot inside."],right:"Firm button, purple X, slight lift for loop.",mistake:"Sewing flat with no stem so loop cannot fit under.",hand:"Needle hand is whichever steady; orientation matters more."},
+ {id:"loops",title:"Short + long yarn loops",diagram:"seam",steps:["Top flap edge at button height: inside→out.","Form loop over button, back into edge ¼ inch below.","Repeat same path doubled, knot/weave inside.","Short=tightest; long=½ inch longer/looser. Test both."],right:"Loops hold without slipping or straining.",mistake:"Final weaving before testing size.",hand:"Same both hands."});
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-v5]");if(!el)return;const act=el.dataset.v5,id=el.dataset.id;
+ if(act==="howto"){state.howtoId=id;save();go("howtos");}
+ else if(act==="checkpoint"){go("checkpoint");}
+ else if(act==="rescue"){go("rescue");}
+ else if(act==="checkpoint-accept"){acceptCheckpoint(false);}
+ else if(act==="checkpoint-keep"){adaptiveState().checkpointPending=false;save();render();toast("Kept current plan — checkpoint not applied.");}
+ else if(act==="plan-open"){adaptiveState().activePlanId=id;save();go("adaptive-player");}
+ else if(act==="plan-delete"){const a=adaptiveState(),plan=a.plans.find(x=>x.id===id);if(plan&&confirm("Delete plan “"+planTitle(plan)+"”?")){a.plans=a.plans.filter(x=>x.id!==id);if(a.activePlanId===id)a.activePlanId=a.plans[0]?a.plans[0].id:null;save();render();toast("Plan deleted.");}}
+ else if(act==="sock2"){loadSock2Example();}
+ else if(act==="rescue-kind"){const plan=activeAdaptivePlan();pushChat("them",parseRescueText(id,plan)||"Tell me touch-count.");save();go("chat");}
+ else toast("That button is not wired yet — nothing changed.");
+});
+window.NKN={parseBrainDump:parseBrainDump,handleChatV4:handleChatV4,calcPlan:calcPlan,checkpointCalc:checkpointCalc,rescueCalc:rescueCalc,parseRescueText:parseRescueText,tailFor:tailFor,decreaseSequence:decreaseSequence,adaptiveDefaults:adaptiveDefaults,planSteps:planSteps,currentStep:currentStep,advancePlan:advancePlan,undoPlan:undoPlan,acceptCheckpoint:acceptCheckpoint,loadSock2Example:loadSock2Example,ensurePlanProgress:ensurePlanProgress,normalizePlansV5:normalizePlansV5,getState:()=>state,setState:v=>{state=migrateState(v);plansNormalizedV5=false;normalizePlansV5();}};
 
 /* v2 actions */
 document.addEventListener("click",e=>{
@@ -2151,7 +2384,7 @@ document.addEventListener("click",e=>{
  else if(act==="project-new"){openProjectEdit(null);}
  else if(act==="project-edit"){openProjectEdit(id);}
  else if(act==="project-example"){
-   if((state.realProjects||[]).some(p=>p.name==="Steve's mom sock 1")&&!confirm("That example is already in My Real Projects. Add another copy?"))return;
+   if((state.realProjects||[]).some(p=>p.name==="Steve's mom sock 2")&&!confirm("That example is already in My Real Projects. Add another copy?"))return;
    state.realProjects.push(exampleSock());save();render();toast("Sock example added 🧦 Edit it anytime.");
  }
  else if(act==="project-save"){
@@ -2223,7 +2456,7 @@ document.addEventListener("click",e=>{
    state.settings.voicePitch=LOOPY_PITCH;state.settings.voiceRate=LOOPY_RATE;save();render();refreshVoicePicker();previewLoopy();
    toast("Recommended voice set 🧶");
  }
- else if(act==="voice-toggle"){if(voiceListening){stopVoice();render();}else startVoice();}
+ else if(act==="voice-toggle"){if(voiceListening){stopVoice();render();}else{const ap=activeAdaptivePlan();if(ap&&(state.view==="adaptive-player"||state.view==="chat"))syncAdaptiveStitch(ap);startVoice();}}
  else if(act==="backup-export"){
    const text=JSON.stringify(backupPayload(),null,2);
    if(window.AndroidVoice&&window.AndroidVoice.shareText){window.AndroidVoice.shareText(text);toast("Choose where to save your backup 💾");return;}
@@ -2314,7 +2547,7 @@ function bind(){
   });
   document.querySelectorAll("[data-seg]").forEach(el=>{
     el.addEventListener("click",()=>{
-      state.settings[el.dataset.seg]=el.dataset.val; save(); render();
+      state.settings[el.dataset.seg]=el.dataset.val; if(el.dataset.seg==="hand"){const ap=activeAdaptivePlan();if(ap)ap.calc.spec.hand=el.dataset.val;} save(); render();
     });
   });
   document.querySelectorAll("[data-count]").forEach(el=>{
